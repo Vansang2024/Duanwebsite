@@ -276,12 +276,16 @@ footer a:hover{color:var(--o)}
 }
 </style>
 <style id="cms-css">
-.cms-bar{position:fixed;right:16px;bottom:78px;z-index:200;display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:rgba(7,22,58,.95);color:#fff;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;box-shadow:0 18px 40px -12px #000a;max-width:94vw}
+.cms-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:200;display:none;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;border-radius:22px;background:rgba(7,22,58,.96);color:#fff;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;box-shadow:0 18px 40px -12px #000a}
 .cms-bar.show{display:flex}
-.cms-bar button,.cms-tb button{min-height:34px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:600 13px "Be Vietnam Pro",sans-serif;white-space:nowrap}
+.cms-bar.min{right:auto;padding:6px}
+.cms-bar button{min-height:44px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:600 13.5px "Be Vietnam Pro",sans-serif;white-space:nowrap}
 .cms-bar button.pri{background:var(--g)}
-.cms-bar button:hover,.cms-tb button:hover{background:var(--o)}
-.cms-tb{position:absolute;z-index:210;display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:16px;background:#0a1a3f;box-shadow:0 12px 30px -10px #000a;max-width:94vw}
+.cms-st{font-size:12px;opacity:.85;padding:0 4px}
+.cms-tb{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:210;display:flex;gap:6px;padding:8px;border-radius:18px;background:rgba(10,26,63,.97);box-shadow:0 12px 30px -10px #000a;overflow-x:auto}
+.cms-tb button{flex:none;display:grid;gap:3px;justify-items:center;min-width:62px;padding:7px 8px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font:600 11.5px "Be Vietnam Pro",sans-serif;white-space:nowrap}
+.cms-tb button b{font-size:18px;line-height:1}
+.cms-bar button:active,.cms-tb button:active{background:var(--o)}
 .cms-on [data-eid]:hover{outline:1px dashed var(--o);outline-offset:2px}
 .cms-on .cms-sel,.cms-on .cms-sel:hover{outline:2px solid var(--o);outline-offset:3px}
 .cms-on [contenteditable]{cursor:text}
@@ -289,6 +293,8 @@ footer a:hover{color:var(--o)}
 .cms-on .fx-body{grid-template-rows:1fr}
 .cms-on .a{grid-template-rows:1fr}
 .cms-on #ld{display:none}
+.cms-admin #up{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+.cms-admin #ts{bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body id="top">
@@ -1109,6 +1115,7 @@ const isAdmin = () => {
     return p.aud === CONFIG.googleClientId && p.email_verified !== false && ADM.includes((p.email || '').toLowerCase());
   } catch { return false; }
 };
+window.cmsIsAdmin = isAdmin;
 const safeUrl = u => /^\s*(javascript|vbscript|data):/i.test(u) ? '#' : u.trim();
 const clean = h => {
   const t = document.createElement('template'); t.innerHTML = h;
@@ -1130,18 +1137,19 @@ const ser = el => {
 };
 const q = id => document.querySelector(`[data-eid="${id}"]`);
 const isE = e => (e.dataset.eid || '')[0] === 'e';
-let xn = 0, base = { ed:{}, del:[], href:{}, add:[], links:{} };
-const LK = {};
-window.cmsIsAdmin = isAdmin;
+const draft = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+let xn = 0, en = 0, base = { ed:{}, del:[], href:{}, add:[], links:{}, at:{} };
+const LK = {}, AT = {};
+let changed = false, stTxt = '', on = false, sel = null, tb = null;
+const adminAtLoad = isAdmin();
 
 /* 1. Gán mã định danh cho cấu trúc gốc */
-let en = 0;
 $$('body *').forEach(e => { if(!e.closest('.cms-ui')) e.dataset.eid = 'e' + (en++); });
 const ids = () => $$('body *:not([data-eid])').forEach(e => { if(!e.closest('.cms-ui')) e.dataset.eid = 'x' + (xn++); });
 
 /* 2. Áp dụng nội dung đã lưu */
 const apply = d => {
-  base = { ed:d.ed||{}, del:d.del||[], href:d.href||{}, add:d.add||[], links:d.links||{} };
+  base = { ed:d.ed||{}, del:d.del||[], href:d.href||{}, add:d.add||[], links:d.links||{}, at:d.at||{} };
   ['android','ios','guide'].forEach(k => { if(base.links[k]) CONFIG.links[k] = safeUrl(base.links[k]); });
   [...base.add].reverse().forEach(a => {
     const t = document.createElement('template'); t.innerHTML = clean(a.html);
@@ -1159,19 +1167,32 @@ const apply = d => {
     a.replaceWith(c);
   });
   Object.entries(base.ed).forEach(([k, v]) => { const e = q(k); if(e) e.innerHTML = clean(v); });
+  Object.entries(base.at).forEach(([k, o]) => {
+    const e = q(k); if(!e) return;
+    Object.entries(o).forEach(([n, v]) => {
+      if(n === 'src' && !/^\s*(javascript|vbscript):/i.test(v)) e.setAttribute('src', v);
+      else if(n === 'style' && !/expression|javascript:/i.test(v)) e.setAttribute('style', v);
+    });
+  });
+  $$('#ms button').forEach(b => {
+    const r = /url\(["']?([^"')]+)["']?\)/.exec(b.querySelector('.mi')?.style.backgroundImage || '');
+    if(r && GAL[+b.dataset.i]) GAL[+b.dataset.i][4] = r[1];
+  });
   ids();
 };
 const load = async () => {
-  let d = null;
-  try { const r = await fetch(CONFIG.cmsEndpoint || 'content.json', { cache:'no-store' }); if(r.ok) d = await r.json(); } catch {}
-  if(isAdmin()){ try { const l = JSON.parse(localStorage.getItem(KEY) || 'null'); if(l) d = l; } catch {} }
+  const c = [];
+  try { const el = $('#cms-data'); if(el) c.push(JSON.parse(el.textContent)); } catch {}
+  try { const r = await fetch(CONFIG.cmsEndpoint || 'content.json', { cache:'no-store' }); if(r.ok) c.push(await r.json()); } catch {}
+  if(adminAtLoad){ const l = draft(); if(l) c.push(l); }
+  const d = c.filter(x => x && typeof x === 'object').sort((a, b) => (b.t || 0) - (a.t || 0))[0];
   if(d) apply(d);
   ids();
 };
 
-/* 3. Thu thập nội dung để lưu */
+/* 3. Thu thập & lưu */
 const collect = () => {
-  const d = { ed:{...base.ed}, del:[...new Set(base.del)], href:{...base.href}, add:[], links:{...base.links, ...LK} };
+  const d = { t:Date.now(), ed:{...base.ed}, del:[...new Set(base.del)], href:{...base.href}, add:[], links:{...base.links, ...LK}, at:{...base.at, ...AT} };
   $$('[data-dirty]').forEach(e => { if(isE(e)) d.ed[e.dataset.eid] = ser(e).innerHTML; });
   $$('[data-href-edit]').forEach(a => { if(isE(a)) d.href[a.dataset.eid] = a.getAttribute('href'); });
   $$('[data-add]').forEach(el => {
@@ -1180,32 +1201,54 @@ const collect = () => {
     while(p && !isE(p)) p = p.previousElementSibling;
     d.add.push({ after: p ? p.dataset.eid : null, parent: el.parentElement.dataset.eid, html: ser(el).outerHTML });
   });
+  const o = draft();
+  if(o){
+    d.ed = {...o.ed, ...d.ed}; d.href = {...o.href, ...d.href}; d.links = {...o.links, ...d.links}; d.at = {...o.at, ...d.at};
+    d.del = [...new Set([...(o.del || []), ...d.del])];
+  }
   return d;
 };
+const setSt = t => { stTxt = t; const s = bar.querySelector('.cms-st'); if(s) s.textContent = t; };
+const ch = () => { if(!changed){ changed = true; setSt('● Chưa lưu'); } };
 const save = async () => {
   const d = collect();
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(d)); }
+  catch { return toast('Không lưu được (bộ nhớ trình duyệt đầy hoặc bị chặn). Hãy bấm "Tải index.html" để giữ lại.'); }
+  changed = false; setSt('✓ Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }));
   if(CONFIG.cmsEndpoint){
     try {
       const r = await fetch(CONFIG.cmsEndpoint, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ credential: currentUser.credential, content: d }) });
-      return toast(r.ok ? 'Đã lưu lên máy chủ.' : 'Máy chủ từ chối lưu. Đã lưu tạm trên trình duyệt này.');
-    } catch { return toast('Không kết nối được máy chủ. Đã lưu tạm trên trình duyệt này.'); }
+      return toast(r.ok ? 'Đã lưu lên máy chủ.' : 'Máy chủ từ chối lưu. Đã lưu trên máy này.');
+    } catch { return toast('Không kết nối được máy chủ. Đã lưu trên máy này.'); }
   }
-  toast('Đã lưu trên trình duyệt này. Bấm "Xuất file" để đăng cho mọi người thấy.');
+  toast('Đã lưu trên máy này. Muốn mọi người thấy: bấm "Tải index.html" rồi thay file trên web.');
 };
-const exportJson = () => {
-  const b = new Blob([JSON.stringify(collect(), null, 2)], { type:'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'content.json';
+const bake = async () => {
+  let h = '';
+  try { h = await (await fetch(location.href.split('#')[0], { cache:'no-store' })).text(); } catch {}
+  if(!/<\/html>/i.test(h)) return toast('Không lấy được mã trang. Hãy mở bằng http://localhost hoặc địa chỉ web, không mở file trực tiếp.');
+  const d = collect();
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+  h = h.replace(/<script type="application\/json" id="cms-data">[\s\S]*?<\/script>\s*/, '');
+  const tag = '<script type="application/json" id="cms-data">' + JSON.stringify(d).replace(/</g, '\\u003c') + '<\/script>\n';
+  h = /<script src="\/cms\.js"/.test(h) ? h.replace(/<script src="\/cms\.js"/, m => tag + m) : h.replace(/<\/body>/i, m => tag + m);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([h], { type:'text/html' })); a.download = 'index.html';
   document.body.appendChild(a); a.click(); a.remove();
-  toast('Đã xuất content.json. Đặt file này cạnh index.html để mọi người thấy nội dung mới.');
+  changed = false; setSt('✓ Đã tải file mới');
+  toast('Đã tải index.html mới (đã gồm link và ảnh). Thay file này trên web là mọi người thấy.');
 };
 
 /* 4. Chế độ chỉnh sửa */
-let on = false, sel = null, tb = null;
 const editable = e => !e.closest(NOEDIT);
 const touch = el => {
+  ch();
   if(!el || el.closest('[data-add]')) return;
   const o = el.closest('[data-eid^=e]'); if(o) o.dataset.dirty = 1;
+};
+const attr = (el, n, v) => {
+  if(isE(el)){ AT[el.dataset.eid] = {...(AT[el.dataset.eid] || base.at[el.dataset.eid] || {}), [n]: v}; ch(); }
+  else touch(el);
 };
 const mk = () => {
   ids();
@@ -1221,17 +1264,54 @@ const pick = el => {
   if(!el) return;
   el.classList.add('cms-sel');
   tb = document.createElement('div'); tb.className = 'cms-tb cms-ui';
-  tb.innerHTML = '<button data-a="up" title="Chọn khối bao ngoài">⬆ Khối cha</button><button data-a="txt">✏️ Sửa chữ</button><button data-a="lnk">🔗 Link</button><button data-a="dup">⧉ Nhân đôi</button><button data-a="new">＋ Đoạn mới</button><button data-a="del">🗑 Xoá</button>';
+  tb.innerHTML = [['up','⬆','Khối cha'],['txt','✏️','Sửa chữ'],['lnk','🔗','Link'],['img','🖼','Đổi ảnh'],['iml','🌐','Link ảnh'],['dup','⧉','Nhân đôi'],['new','＋','Đoạn mới'],['del','🗑','Xoá']]
+    .map(([a, i, l]) => `<button data-a="${a}"><b>${i}</b>${l}</button>`).join('');
   document.body.appendChild(tb);
-  const r = el.getBoundingClientRect();
-  tb.style.top = (r.top < 70 ? scrollY + r.bottom + 8 : scrollY + r.top - 48) + 'px';
-  tb.style.left = Math.max(8, Math.min(scrollX + r.left, innerWidth - 340)) + 'px';
+};
+const shrink = f => new Promise((ok, no) => {
+  const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => {
+    const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    ok(c.toDataURL(f.type === 'image/png' ? 'image/png' : 'image/jpeg', .82));
+  };
+  im.onerror = no; im.src = u;
+});
+const setImg = url => {
+  if(!sel) return;
+  const qr = sel.closest('#qr');
+  if(qr){
+    const im = document.createElement('img'); im.src = url; im.alt = 'Mã QR tải ứng dụng'; im.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    qr.replaceChildren(im); touch(qr); return mk();
+  }
+  const t = sel.matches('img') ? sel : (sel.querySelector('img') || sel.querySelector('.mi,.t,.av') || sel);
+  if(t.tagName === 'IMG'){ t.removeAttribute('srcset'); t.src = url; attr(t, 'src', url); }
+  else {
+    t.style.background = `url("${url.replace(/\s/g, '%20').replace(/["'()]/g, c => '%' + c.charCodeAt(0).toString(16))}") center/cover no-repeat`;
+    attr(t, 'style', t.getAttribute('style'));
+    const b = t.closest('#ms button'); if(b && GAL[+b.dataset.i]) GAL[+b.dataset.i][4] = url;
+  }
+};
+const fi = document.createElement('input');
+fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; fi.className = 'cms-ui';
+document.body.appendChild(fi);
+fi.onchange = async () => {
+  const f = fi.files[0]; fi.value = '';
+  if(!f || !sel) return;
+  try { setImg(await shrink(f)); toast('Đã đổi ảnh. Bấm Lưu.'); } catch { toast('Không đọc được ảnh này.'); }
 };
 const act = a => {
   if(!sel) return;
   if(a === 'up'){
     const p = sel.parentElement?.closest('[data-eid]');
     if(p && p !== document.body && p.tagName !== 'MAIN') pick(p);
+  } else if(a === 'img'){ fi.click();
+  } else if(a === 'iml'){
+    const u = prompt('Dán link ảnh (https://...):', 'https://');
+    if(!u || u.trim() === 'https://') return;
+    if(!/^(https?:\/\/|\/|[\w.-]+\/)/i.test(u.trim())) return toast('Link ảnh không hợp lệ.');
+    setImg(u.trim()); toast('Đã đổi ảnh. Bấm Lưu.');
   } else if(a === 'txt'){
     const v = prompt('Nội dung (có thể dùng thẻ HTML đơn giản như <b>, <br>):', ser(sel).innerHTML);
     if(v === null) return;
@@ -1242,7 +1322,7 @@ const act = a => {
       const k = dl.dataset.dl;
       const u = prompt('Dán link tải cho nút này (link file, Google Drive, Google Play, App Store...):', CONFIG.links[k] || 'https://');
       if(!u || !u.trim() || u.trim() === 'https://') return;
-      CONFIG.links[k] = LK[k] = safeUrl(u);
+      CONFIG.links[k] = LK[k] = safeUrl(u); ch();
       return toast('Đã gắn link tải. Bấm Lưu, thoát chế độ sửa rồi thử bấm nút tải.');
     }
     let l = sel.closest('a'), made = false;
@@ -1265,7 +1345,7 @@ const act = a => {
     if(a === 'dup') c = ser(sel);
     else { c = document.createElement('p'); c.textContent = 'Nội dung mới – bấm vào để sửa'; }
     sel.after(c);
-    if(isE(sel)) c.dataset.add = 1; else touch(sel);
+    if(isE(sel)) { c.dataset.add = 1; ch(); } else touch(sel);
     mk(); pick(c);
   } else if(a === 'del'){
     if(!confirm('Xoá phần này khỏi trang?')) return;
@@ -1287,15 +1367,18 @@ document.addEventListener('click', e => {
   pick(t.closest('[data-eid]'));
 }, true);
 document.addEventListener('input', e => { if(on) touch(e.target); });
+addEventListener('beforeunload', e => { if(on && changed){ e.preventDefault(); e.returnValue = ''; } });
 
 /* 5. Thanh công cụ admin */
 const bar = document.createElement('div'); bar.className = 'cms-bar cms-ui';
 document.body.appendChild(bar);
 const drawBar = () => {
-  if(!isAdmin()){ bar.classList.remove('show'); return; }
-  bar.classList.add('show');
+  const ad = isAdmin();
+  document.body.classList.toggle('cms-admin', ad);
+  if(!ad){ bar.classList.remove('show'); tb?.remove(); return; }
+  bar.classList.add('show'); bar.classList.toggle('min', !on);
   bar.innerHTML = on
-    ? '<span>Đang sửa trang</span><button class="pri" data-b="save">💾 Lưu</button><button data-b="exp">⬇ Xuất file</button><button data-b="rst">↺ Khôi phục gốc</button><button data-b="off">✖ Thoát</button>'
+    ? `<span class="cms-st">${stTxt || 'Đang sửa trang'}</span><button class="pri" data-b="save">💾 Lưu</button><button data-b="bake">⬇ Tải index.html</button><button data-b="rst">↺ Gốc</button><button data-b="off">✖ Thoát</button>`
     : '<button class="pri" data-b="on">✏️ Chỉnh sửa trang</button>';
 };
 const setEdit = v => {
@@ -1306,17 +1389,28 @@ const setEdit = v => {
 bar.onclick = e => {
   const b = e.target.closest('[data-b]'); if(!b) return;
   const k = b.dataset.b;
-  if(k === 'on'){ setEdit(true); toast('Bấm vào bất kỳ chữ nào để sửa. Bấm vào khối để xoá, thêm, gắn link.'); }
-  if(k === 'off') setEdit(false);
+  if(k === 'on'){ setEdit(true); toast('Bấm vào chữ để sửa. Bấm vào khối để đổi ảnh, gắn link, thêm hoặc xoá.'); }
+  if(k === 'off'){
+    if(changed && !confirm('Còn thay đổi chưa lưu. Thoát không lưu?')) return;
+    setEdit(false);
+  }
   if(k === 'save') save();
-  if(k === 'exp') exportJson();
-  if(k === 'rst' && confirm('Xoá toàn bộ chỉnh sửa và quay về nội dung gốc?')){
+  if(k === 'bake') bake();
+  if(k === 'rst' && confirm('Xoá bản nháp đã lưu trên máy này và quay về nội dung gốc?')){
     try { localStorage.removeItem(KEY); } catch {}
-    toast('Đã khôi phục. Nếu đã xuất content.json, hãy xoá file đó.'); setTimeout(() => location.reload(), 900);
+    changed = false; toast('Đã xoá bản nháp.'); setTimeout(() => location.reload(), 800);
   }
 };
 const _r = renderAuthUI;
-renderAuthUI = () => { _r(); if(!isAdmin() && on) setEdit(false); drawBar(); };
+renderAuthUI = () => {
+  _r();
+  if(!isAdmin()){ try { sessionStorage.removeItem('cmsRl'); } catch {} if(on) setEdit(false); }
+  else if(!adminAtLoad && draft()){
+    let done = false; try { done = sessionStorage.getItem('cmsRl'); sessionStorage.setItem('cmsRl', '1'); } catch {}
+    if(!done) return location.reload();
+  }
+  drawBar();
+};
 
 load().then(drawBar);
 })();
