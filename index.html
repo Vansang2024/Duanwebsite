@@ -882,7 +882,7 @@ function executeDownload(key){
     return;
   }
 
-  toast(`Đã xác thực (${currentUser.email}). Hãy thêm link file thật vào CONFIG.links.${key}.`);
+  toast(window.cmsIsAdmin?.() ? 'Nút này chưa có link tải. Bấm "Chỉnh sửa trang", chọn nút, rồi bấm 🔗 Link để dán link.' : 'Link tải đang được cập nhật. Vui lòng quay lại sau.');
 }
 
 function openAuthModal(downloadKey){
@@ -1130,7 +1130,9 @@ const ser = el => {
 };
 const q = id => document.querySelector(`[data-eid="${id}"]`);
 const isE = e => (e.dataset.eid || '')[0] === 'e';
-let xn = 0, base = { ed:{}, del:[], href:{}, add:[] };
+let xn = 0, base = { ed:{}, del:[], href:{}, add:[], links:{} };
+const LK = {};
+window.cmsIsAdmin = isAdmin;
 
 /* 1. Gán mã định danh cho cấu trúc gốc */
 let en = 0;
@@ -1139,7 +1141,8 @@ const ids = () => $$('body *:not([data-eid])').forEach(e => { if(!e.closest('.cm
 
 /* 2. Áp dụng nội dung đã lưu */
 const apply = d => {
-  base = { ed:d.ed||{}, del:d.del||[], href:d.href||{}, add:d.add||[] };
+  base = { ed:d.ed||{}, del:d.del||[], href:d.href||{}, add:d.add||[], links:d.links||{} };
+  ['android','ios','guide'].forEach(k => { if(base.links[k]) CONFIG.links[k] = safeUrl(base.links[k]); });
   [...base.add].reverse().forEach(a => {
     const t = document.createElement('template'); t.innerHTML = clean(a.html);
     const el = t.content.firstElementChild; if(!el) return;
@@ -1168,7 +1171,7 @@ const load = async () => {
 
 /* 3. Thu thập nội dung để lưu */
 const collect = () => {
-  const d = { ed:{...base.ed}, del:[...new Set(base.del)], href:{...base.href}, add:[] };
+  const d = { ed:{...base.ed}, del:[...new Set(base.del)], href:{...base.href}, add:[], links:{...base.links, ...LK} };
   $$('[data-dirty]').forEach(e => { if(isE(e)) d.ed[e.dataset.eid] = ser(e).innerHTML; });
   $$('[data-href-edit]').forEach(a => { if(isE(a)) d.href[a.dataset.eid] = a.getAttribute('href'); });
   $$('[data-add]').forEach(el => {
@@ -1234,6 +1237,14 @@ const act = a => {
     if(v === null) return;
     sel.innerHTML = clean(v); touch(sel); mk(); toast('Đã sửa chữ.');
   } else if(a === 'lnk'){
+    const dl = sel.closest('[data-dl]');
+    if(dl){
+      const k = dl.dataset.dl;
+      const u = prompt('Dán link tải cho nút này (link file, Google Drive, Google Play, App Store...):', CONFIG.links[k] || 'https://');
+      if(!u || !u.trim() || u.trim() === 'https://') return;
+      CONFIG.links[k] = LK[k] = safeUrl(u);
+      return toast('Đã gắn link tải. Bấm Lưu, thoát chế độ sửa rồi thử bấm nút tải.');
+    }
     let l = sel.closest('a'), made = false;
     if(!l){
       l = document.createElement('a');
