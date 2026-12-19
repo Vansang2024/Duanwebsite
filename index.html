@@ -275,6 +275,21 @@ footer a:hover{color:var(--o)}
   .rv{opacity:1;translate:none}
 }
 </style>
+<style id="cms-css">
+.cms-bar{position:fixed;right:16px;bottom:78px;z-index:200;display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:rgba(7,22,58,.95);color:#fff;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;box-shadow:0 18px 40px -12px #000a;max-width:94vw}
+.cms-bar.show{display:flex}
+.cms-bar button,.cms-tb button{min-height:34px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:600 13px "Be Vietnam Pro",sans-serif;white-space:nowrap}
+.cms-bar button.pri{background:var(--g)}
+.cms-bar button:hover,.cms-tb button:hover{background:var(--o)}
+.cms-tb{position:absolute;z-index:210;display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:16px;background:#0a1a3f;box-shadow:0 12px 30px -10px #000a;max-width:94vw}
+.cms-on [data-eid]:hover{outline:1px dashed var(--o);outline-offset:2px}
+.cms-on .cms-sel,.cms-on .cms-sel:hover{outline:2px solid var(--o);outline-offset:3px}
+.cms-on [contenteditable]{cursor:text}
+.cms-on .rv{opacity:1!important;translate:none!important}
+.cms-on .fx-body{grid-template-rows:1fr}
+.cms-on .a{grid-template-rows:1fr}
+.cms-on #ld{display:none}
+</style>
 </head>
 <body id="top">
 
@@ -582,6 +597,10 @@ const CONFIG = {
   // Dán Google OAuth 2.0 Client ID của bạn vào đây để bật nút Đăng nhập Google thật:
   // Ví dụ: "1234567890-abcxyz.apps.googleusercontent.com"
   googleClientId: "922358316692-ea2ek7mklc87jk2e447l2ipd6071nds3.apps.googleusercontent.com",
+  // Tài khoản Google được quyền chỉnh sửa trực tiếp trên trang:
+  admins: ["vansang2019lk@gmail.com"],
+  // (Tuỳ chọn) URL máy chủ để lưu/đọc nội dung cho mọi người. Để trống = dùng file content.json cạnh index.html
+  cmsEndpoint: "",
   links: {
     android: "", // Ví dụ: "files/MemoryVienPro-v1.0.apk" hoặc link Google Play
     ios: "",     // Ví dụ: link App Store hoặc file .ipa
@@ -1075,6 +1094,221 @@ f.addEventListener('submit', async ev => {
 const ld = $('#ld'), hide = () => setTimeout(()=>ld.classList.add('off'), 250);
 document.readyState === 'complete' ? hide() : addEventListener('load', hide);
 setTimeout(()=>ld.classList.add('off'), 3000);
+</script>
+<script>
+/* ===== CMS: Admin chỉnh sửa trực tiếp trên trang ===== */
+(() => {
+const KEY = 'pocketus_cms_v1';
+const ADM = (CONFIG.admins || []).map(s => s.toLowerCase());
+const NOEDIT = '#authModal,#ts,#ld,#lb,#up,.pn,.fc,#hdAuth,#dlAuthBar,.cms-ui';
+const NOTXT = ['BUTTON','SELECT','OPTION','SCRIPT','STYLE','NOSCRIPT','INPUT','TEXTAREA'];
+const isAdmin = () => {
+  try {
+    const u = currentUser; if(!u || u.demo || !u.credential) return false;
+    const p = parseJwt(u.credential);
+    return p.aud === CONFIG.googleClientId && p.email_verified !== false && ADM.includes((p.email || '').toLowerCase());
+  } catch { return false; }
+};
+const safeUrl = u => /^\s*(javascript|vbscript|data):/i.test(u) ? '#' : u.trim();
+const clean = h => {
+  const t = document.createElement('template'); t.innerHTML = h;
+  t.content.querySelectorAll('script,iframe,object,embed,link,meta,style,form').forEach(e => e.remove());
+  t.content.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => {
+    if(/^on/i.test(a.name) || (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*(javascript|vbscript):/i.test(a.value))) e.removeAttribute(a.name);
+  }));
+  return t.innerHTML;
+};
+const ser = el => {
+  const c = el.cloneNode(true);
+  [c, ...c.querySelectorAll('*')].forEach(e => {
+    ['data-eid','data-dirty','data-add','data-href-edit','contenteditable','spellcheck'].forEach(a => e.removeAttribute(a));
+    e.classList.remove('cms-sel');
+    if(e.classList.contains('rv')) e.classList.add('in');
+    if(!e.getAttribute('class')) e.removeAttribute('class');
+  });
+  return c;
+};
+const q = id => document.querySelector(`[data-eid="${id}"]`);
+const isE = e => (e.dataset.eid || '')[0] === 'e';
+let xn = 0, base = { ed:{}, del:[], href:{}, add:[] };
+
+/* 1. Gán mã định danh cho cấu trúc gốc */
+let en = 0;
+$$('body *').forEach(e => { if(!e.closest('.cms-ui')) e.dataset.eid = 'e' + (en++); });
+const ids = () => $$('body *:not([data-eid])').forEach(e => { if(!e.closest('.cms-ui')) e.dataset.eid = 'x' + (xn++); });
+
+/* 2. Áp dụng nội dung đã lưu */
+const apply = d => {
+  base = { ed:d.ed||{}, del:d.del||[], href:d.href||{}, add:d.add||[] };
+  [...base.add].reverse().forEach(a => {
+    const t = document.createElement('template'); t.innerHTML = clean(a.html);
+    const el = t.content.firstElementChild; if(!el) return;
+    el.dataset.add = 1;
+    [el, ...el.querySelectorAll('.rv')].forEach(x => x.classList.contains('rv') && x.classList.add('in'));
+    const ref = a.after && q(a.after);
+    if(ref) ref.after(el); else q(a.parent)?.prepend(el);
+  });
+  base.del.forEach(k => q(k)?.remove());
+  Object.entries(base.href).forEach(([k, v]) => {
+    const a = q(k); if(!a) return;
+    const c = a.cloneNode(true); c.href = safeUrl(v); c.dataset.hrefEdit = 1;
+    if(/^https?:/i.test(c.href) && c.origin !== location.origin){ c.target = '_blank'; c.rel = 'noopener'; }
+    a.replaceWith(c);
+  });
+  Object.entries(base.ed).forEach(([k, v]) => { const e = q(k); if(e) e.innerHTML = clean(v); });
+  ids();
+};
+const load = async () => {
+  let d = null;
+  try { const r = await fetch(CONFIG.cmsEndpoint || 'content.json', { cache:'no-store' }); if(r.ok) d = await r.json(); } catch {}
+  if(isAdmin()){ try { const l = JSON.parse(localStorage.getItem(KEY) || 'null'); if(l) d = l; } catch {} }
+  if(d) apply(d);
+  ids();
+};
+
+/* 3. Thu thập nội dung để lưu */
+const collect = () => {
+  const d = { ed:{...base.ed}, del:[...new Set(base.del)], href:{...base.href}, add:[] };
+  $$('[data-dirty]').forEach(e => { if(isE(e)) d.ed[e.dataset.eid] = ser(e).innerHTML; });
+  $$('[data-href-edit]').forEach(a => { if(isE(a)) d.href[a.dataset.eid] = a.getAttribute('href'); });
+  $$('[data-add]').forEach(el => {
+    if(el.parentElement.closest('[data-dirty]')) return;
+    let p = el.previousElementSibling;
+    while(p && !isE(p)) p = p.previousElementSibling;
+    d.add.push({ after: p ? p.dataset.eid : null, parent: el.parentElement.dataset.eid, html: ser(el).outerHTML });
+  });
+  return d;
+};
+const save = async () => {
+  const d = collect();
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+  if(CONFIG.cmsEndpoint){
+    try {
+      const r = await fetch(CONFIG.cmsEndpoint, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ credential: currentUser.credential, content: d }) });
+      return toast(r.ok ? 'Đã lưu lên máy chủ.' : 'Máy chủ từ chối lưu. Đã lưu tạm trên trình duyệt này.');
+    } catch { return toast('Không kết nối được máy chủ. Đã lưu tạm trên trình duyệt này.'); }
+  }
+  toast('Đã lưu trên trình duyệt này. Bấm "Xuất file" để đăng cho mọi người thấy.');
+};
+const exportJson = () => {
+  const b = new Blob([JSON.stringify(collect(), null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'content.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Đã xuất content.json. Đặt file này cạnh index.html để mọi người thấy nội dung mới.');
+};
+
+/* 4. Chế độ chỉnh sửa */
+let on = false, sel = null, tb = null;
+const editable = e => !e.closest(NOEDIT);
+const touch = el => {
+  if(!el || el.closest('[data-add]')) return;
+  const o = el.closest('[data-eid^=e]'); if(o) o.dataset.dirty = 1;
+};
+const mk = () => {
+  ids();
+  $$('body *').forEach(e => {
+    if(!e.dataset.eid) return;
+    const txt = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if(on && editable(e) && txt && !NOTXT.includes(e.tagName) && !e.closest('button')){ e.contentEditable = true; e.spellcheck = false; }
+    else if(e.hasAttribute('contenteditable')) e.removeAttribute('contenteditable');
+  });
+};
+const pick = el => {
+  sel?.classList.remove('cms-sel'); sel = el; tb?.remove(); tb = null;
+  if(!el) return;
+  el.classList.add('cms-sel');
+  tb = document.createElement('div'); tb.className = 'cms-tb cms-ui';
+  tb.innerHTML = '<button data-a="up" title="Chọn khối bao ngoài">⬆ Khối cha</button><button data-a="txt">✏️ Sửa chữ</button><button data-a="lnk">🔗 Link</button><button data-a="dup">⧉ Nhân đôi</button><button data-a="new">＋ Đoạn mới</button><button data-a="del">🗑 Xoá</button>';
+  document.body.appendChild(tb);
+  const r = el.getBoundingClientRect();
+  tb.style.top = (r.top < 70 ? scrollY + r.bottom + 8 : scrollY + r.top - 48) + 'px';
+  tb.style.left = Math.max(8, Math.min(scrollX + r.left, innerWidth - 340)) + 'px';
+};
+const act = a => {
+  if(!sel) return;
+  if(a === 'up'){
+    const p = sel.parentElement?.closest('[data-eid]');
+    if(p && p !== document.body && p.tagName !== 'MAIN') pick(p);
+  } else if(a === 'txt'){
+    const v = prompt('Nội dung (có thể dùng thẻ HTML đơn giản như <b>, <br>):', ser(sel).innerHTML);
+    if(v === null) return;
+    sel.innerHTML = clean(v); touch(sel); mk(); toast('Đã sửa chữ.');
+  } else if(a === 'lnk'){
+    let l = sel.closest('a'), made = false;
+    if(!l){
+      l = document.createElement('a');
+      while(sel.firstChild) l.appendChild(sel.firstChild);
+      sel.appendChild(l); made = true;
+    }
+    const u = prompt('Địa chỉ liên kết (ví dụ https://...):', l.getAttribute('href') || 'https://');
+    if(!u || !u.trim() || u.trim() === 'https://'){
+      if(made){ while(l.firstChild) sel.insertBefore(l.firstChild, l); l.remove(); }
+      return;
+    }
+    l.setAttribute('href', safeUrl(u));
+    if(/^https?:/i.test(l.href) && l.origin !== location.origin){ l.target = '_blank'; l.rel = 'noopener'; }
+    ids(); if(isE(l)) l.dataset.hrefEdit = 1;
+    touch(l); touch(sel); mk(); toast('Đã gắn liên kết.');
+  } else if(a === 'dup' || a === 'new'){
+    let c;
+    if(a === 'dup') c = ser(sel);
+    else { c = document.createElement('p'); c.textContent = 'Nội dung mới – bấm vào để sửa'; }
+    sel.after(c);
+    if(isE(sel)) c.dataset.add = 1; else touch(sel);
+    mk(); pick(c);
+  } else if(a === 'del'){
+    if(!confirm('Xoá phần này khỏi trang?')) return;
+    const el = sel, par = el.parentElement;
+    pick(null);
+    if(isE(el)) base.del.push(el.dataset.eid);
+    touch(par); el.remove(); toast('Đã xoá.');
+  }
+};
+document.addEventListener('click', e => {
+  if(!on) return;
+  const t = e.target;
+  if(t.closest('.cms-ui')){
+    const b = t.closest('[data-a]'); if(b) act(b.dataset.a);
+    return;
+  }
+  if(!editable(t)) return;
+  e.preventDefault(); e.stopPropagation();
+  pick(t.closest('[data-eid]'));
+}, true);
+document.addEventListener('input', e => { if(on) touch(e.target); });
+
+/* 5. Thanh công cụ admin */
+const bar = document.createElement('div'); bar.className = 'cms-bar cms-ui';
+document.body.appendChild(bar);
+const drawBar = () => {
+  if(!isAdmin()){ bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  bar.innerHTML = on
+    ? '<span>Đang sửa trang</span><button class="pri" data-b="save">💾 Lưu</button><button data-b="exp">⬇ Xuất file</button><button data-b="rst">↺ Khôi phục gốc</button><button data-b="off">✖ Thoát</button>'
+    : '<button class="pri" data-b="on">✏️ Chỉnh sửa trang</button>';
+};
+const setEdit = v => {
+  on = v; document.body.classList.toggle('cms-on', v);
+  if(!v) pick(null);
+  mk(); drawBar();
+};
+bar.onclick = e => {
+  const b = e.target.closest('[data-b]'); if(!b) return;
+  const k = b.dataset.b;
+  if(k === 'on'){ setEdit(true); toast('Bấm vào bất kỳ chữ nào để sửa. Bấm vào khối để xoá, thêm, gắn link.'); }
+  if(k === 'off') setEdit(false);
+  if(k === 'save') save();
+  if(k === 'exp') exportJson();
+  if(k === 'rst' && confirm('Xoá toàn bộ chỉnh sửa và quay về nội dung gốc?')){
+    try { localStorage.removeItem(KEY); } catch {}
+    toast('Đã khôi phục. Nếu đã xuất content.json, hãy xoá file đó.'); setTimeout(() => location.reload(), 900);
+  }
+};
+const _r = renderAuthUI;
+renderAuthUI = () => { _r(); if(!isAdmin() && on) setEdit(false); drawBar(); };
+
+load().then(drawBar);
+})();
 </script>
 <script src="/cms.js" defer></script>
 </body>
