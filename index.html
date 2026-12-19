@@ -1,143 +1,1081 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071f4a">
-<title>Lumi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketUs – Memory Vien Pro | Mỗi khoảnh khắc đều xứng đáng được ghi nhớ</title>
+<meta name="description" content="PocketUs giới thiệu Memory Vien Pro – ứng dụng lưu giữ, chia sẻ hình ảnh, video và kết nối mọi người qua những khoảnh khắc đáng nhớ.">
+<meta name="theme-color" content="#07163a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PocketUs – Memory Vien Pro">
+<meta property="og:description" content="Every Moment Deserves to Be Remembered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f6bff'/%3E%3Ccircle cx='16' cy='17' r='6' fill='%23ff8a3d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<!-- Google Identity Services (tải bất đồng bộ để không chặn trang) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<noscript><style>#ld{display:none}.rv{opacity:1!important;translate:none!important}</style></noscript>
 <style>
-:root{--b:#2f7bff;--o:#12c4d8;--g:#2ee59d;--mut:rgba(255,255,255,.7);--line:rgba(255,255,255,.26);--grad:linear-gradient(135deg,#2f7bff,#12c4d8 55%,#2ee59d)}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:#061a3a;min-height:100vh}
-button,input,textarea{font:inherit;color:inherit;border:0;background:none;outline:0}
-button{cursor:pointer;transition:.2s}button:active{transform:scale(.95)}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-small{display:block;color:var(--mut);font-size:12px}.mu{color:var(--mut)}h2{font-size:21px}h3{margin:18px 4px 10px;font-size:15px}
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#071f4a,#06344f 55%,#06402f)}
-.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8;animation:fl 18s ease-in-out infinite alternate}
-.bg i:nth-child(1){width:60vmax;height:60vmax;background:var(--b);top:-20vmax;left:-16vmax}
-.bg i:nth-child(2){width:50vmax;height:50vmax;background:var(--o);right:-18vmax;top:30%;animation-delay:-6s}
-.bg i:nth-child(3){width:55vmax;height:55vmax;background:var(--g);bottom:-24vmax;left:5%;animation-delay:-11s;opacity:.6}
-@keyframes fl{to{transform:translate(7vmax,-6vmax) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.glass{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,20,60,.38),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.08);border-radius:26px}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 70% at 0 0,rgba(255,255,255,.2),transparent 55%);pointer-events:none}
-.top{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 9px 16px;margin:calc(10px + env(safe-area-inset-top)) auto 16px;position:sticky;top:10px;z-index:5;max-width:560px;width:calc(100% - 28px)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;letter-spacing:-.6px}
-.logo i{width:26px;height:26px;border-radius:50%;background:var(--grad);box-shadow:inset 0 2px 3px #fff9,0 4px 14px rgba(18,196,216,.6)}
-#view{max-width:560px;margin:0 auto;padding:0 14px 140px}
-.seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line)}
-.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--mut)}
-.seg .on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(18,196,216,.45)}
-.nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;gap:4px;padding:7px;border-radius:999px}
-.nav button{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;min-width:50px;border-radius:999px;font-weight:700;font-size:13px;color:var(--mut)}
-.nav button span{display:none}
-.nav .on{background:rgba(255,255,255,.24);color:#fff;padding:0 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-.nav .on span{display:inline}
-.nav .mk,.nav .mk.on{background:var(--grad);color:#fff;padding:0;box-shadow:0 6px 20px rgba(18,196,216,.55),inset 0 1px 0 #fff8}
-.nav .mk span{display:none!important}
-.post{margin-bottom:16px;overflow:hidden}
-.post header{display:flex;align-items:center;gap:10px;padding:12px 14px}.post header>div:nth-child(2){flex:1;min-width:0}
-.post img,.post video{display:block;width:100%;max-height:72vh;object-fit:cover;background:#0004}
-.post p{padding:0 16px 16px;word-break:break-word}
-.act{display:flex;gap:4px;padding:6px 10px}
-.act button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;color:var(--mut);font-weight:700}
-.act .lk.on{color:#ff6b8b}.act .lk.on svg{fill:#ff6b8b}
-.av{width:40px;height:40px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;flex:none;box-shadow:inset 0 2px 3px #fff8}
-.pad{padding:20px}
-.in{display:block;width:100%;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid var(--line);margin-bottom:12px;resize:none}
-.in::placeholder{color:var(--mut)}.in:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(18,196,216,.3)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:999px;background:var(--grad);font-weight:800;box-shadow:0 8px 24px rgba(18,196,216,.4),inset 0 1px 0 #fff7}
-.btn.s{width:auto;padding:8px 16px;font-size:13px}
-.btn.g{background:rgba(255,255,255,.14);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff5}
-.btn:disabled{opacity:.6}
-.row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;border-radius:22px}.row>div:nth-child(2){flex:1;min-width:0}
-.srch{display:flex;align-items:center;gap:10px;padding:0 18px;margin-bottom:14px;border-radius:999px}.srch input{flex:1;padding:15px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.it{aspect-ratio:1;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.12);cursor:pointer}.it img,.it video{width:100%;height:100%;object-fit:cover;display:block}
-.empty{text-align:center;padding:42px 22px;color:var(--mut)}.empty svg{width:46px;height:46px;margin-bottom:8px}.empty h3{color:#fff;margin:0 0 4px}
-.drop{display:grid;place-items:center;gap:4px;padding:34px 12px;border:2px dashed var(--line);border-radius:22px;text-align:center;color:var(--mut);cursor:pointer;margin-bottom:12px}
-#pv img,#pv video{width:100%;border-radius:20px;margin-bottom:12px;max-height:50vh;object-fit:cover}
-.stats{display:flex;justify-content:space-around;margin:16px 0}.stats b{display:block;font-size:22px}
-.ov{position:fixed;inset:0;z-index:20;background:rgba(2,16,40,.7);backdrop-filter:blur(10px);overflow:auto;padding:24px 14px}.ov .post{max-width:560px;margin:0 auto}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px}.auth .glass{width:100%;max-width:400px;padding:26px}
-.flex{display:flex;justify-content:space-between;align-items:center}
-#toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-120px);z-index:30;max-width:90vw;padding:12px 22px;border-radius:999px;transition:.4s;background:rgba(8,36,76,.85);border:1px solid var(--line);backdrop-filter:blur(20px);text-align:center}#toast.on{transform:translate(-50%,0)}
-</style></head><body>
-<div class="bg"><i></i><i></i><i></i></div><div id="app"></div><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+/* ===== 1. NỀN TẢNG ===== */
+:root{
+  --b:#1f6bff;--r:#f2455c;--o:#ff8a3d;--ink:#0a1a3f;--deep:#07163a;
+  --ivory:#fbf8f3;--sand:#f1ede6;--mut:#56627f;
+  --g:linear-gradient(120deg,var(--b),var(--r) 55%,var(--o));
+  --glass:rgba(255,255,255,.68);--bd:rgba(255,255,255,.82);
+  --sh:0 20px 44px -22px rgba(10,26,63,.35)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{font:15.5px/1.65 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--ivory);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.w{width:min(1140px,92%);margin:auto}
+section{padding:clamp(56px,7vw,96px) 0;position:relative}
+h1,h2,h3{line-height:1.18;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px}
+p{color:var(--mut)}
+.gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ey{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--r);margin-bottom:8px}
+.dk{background:var(--deep);color:#fff;--mut:#b9c4e4;--glass:rgba(255,255,255,.08);--bd:rgba(255,255,255,.18)}
+.alt{background:var(--sand)}
+.hd2{max-width:680px;margin-bottom:clamp(26px,4vw,42px)}
+.gl{background:var(--glass);border:1px solid var(--bd);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border-radius:24px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.rv{opacity:0;translate:0 26px;transition:opacity .7s var(--d,0s),translate .7s var(--d,0s)}
+.rv.in{opacity:1;translate:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 22px;border-radius:99px;font-weight:600;font-size:14.5px;transition:transform .25s,box-shadow .25s,background .25s}
+.bt:hover{transform:translateY(-2px)}
+.p{background:var(--g);color:#fff;box-shadow:0 12px 26px -10px var(--r)}
+.s{background:var(--glass);border:1px solid var(--bd);backdrop-filter:blur(12px)}
+.ic{width:20px;height:20px;flex:none}
+.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--g);color:#fff;flex:none}
+.note{font-size:12.5px;opacity:.78;margin-top:12px}
+
+/* ===== 2. LOADING + HEADER ===== */
+#ld{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:var(--deep);transition:opacity .5s,visibility .5s}
+#ld svg{animation:pu 1s ease-in-out infinite alternate}
+#ld.off{opacity:0;visibility:hidden}
+@keyframes pu{to{transform:scale(1.14);filter:drop-shadow(0 0 18px var(--o))}}
+
+.hd{position:fixed;inset:0 0 auto;z-index:50;padding:12px 0;color:#fff}
+.hd .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 18px;border-radius:99px;background:rgba(7,22,58,.42);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .35s,box-shadow .35s}
+.hd.sc .w{background:rgba(7,22,58,.86);box-shadow:0 14px 36px -14px #000a}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px}.logo b{font-weight:800;color:var(--o)}
+.nav{display:flex;align-items:center;gap:2px}
+.nav a{padding:7px 12px;border-radius:99px;font-size:14px;font-weight:500;transition:background .25s}
+.nav a:hover{background:rgba(255,255,255,.14)}
+.hd-actions{display:flex;align-items:center;gap:8px}
+.auth-pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:13.5px;font-weight:600;color:#fff;transition:background .25s}
+.auth-pill:hover{background:rgba(255,255,255,.24)}
+.auth-pill img,.auth-av{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--g);display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.burger{display:none;width:42px;height:42px;place-items:center;align-content:center;gap:5px;border-radius:50%;background:rgba(255,255,255,.14)}
+.burger i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:.3s}
+.burger[aria-expanded=true] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded=true] i:nth-child(2){opacity:0}
+.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ===== 3. HERO + PHONE MOCKUP ===== */
+.hero{min-height:min(94svh,820px);display:flex;align-items:center;padding:110px 0 64px;overflow:hidden}
+.aur{position:absolute;inset:0;z-index:0;pointer-events:none}
+.aur i{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(90px);opacity:.45;animation:dr 18s ease-in-out infinite alternate}
+.aur i:nth-child(1){background:var(--b);left:-12%;top:-18%}
+.aur i:nth-child(2){background:var(--r);right:-14%;top:8%;animation-delay:-6s;opacity:.34}
+.aur i:nth-child(3){background:var(--o);left:30%;bottom:-32%;animation-delay:-12s;opacity:.28}
+@keyframes dr{to{transform:translate(6vw,5vh) scale(1.12)}}
+.hg{display:grid;grid-template-columns:1.08fr .92fr;gap:36px;align-items:center;position:relative;z-index:1}
+.bd{display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:600;background:var(--glass);border:1px solid var(--bd);margin-bottom:18px}
+.bd i{width:8px;height:8px;border-radius:50%;background:var(--o);animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.25;transform:scale(1.5)}}
+.hero h1{font-size:clamp(36px,5.4vw,66px);margin-bottom:16px}
+.lead{font-size:clamp(18px,2vw,22px);font-weight:600;color:#fff!important;margin-bottom:10px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 16px}
+.slg{font-style:italic;font-size:14.5px}
+
+.pw{position:relative;display:grid;place-items:center;min-height:490px}
+.pw::before{content:"";position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:var(--g);filter:blur(70px);opacity:.5}
+.pn{--w:250px;width:min(var(--w),72vw);aspect-ratio:9/18.2;container-type:inline-size;border-radius:14cqw;position:relative;padding:3.2cqw;background:linear-gradient(145deg,#33447a,#0b1431);box-shadow:0 34px 70px -20px #000c,inset 0 0 0 2px #fff2}
+.pn::before{content:"";position:absolute;top:4.8cqw;left:50%;width:26cqw;height:6.6cqw;border-radius:9px;background:#050b1e;transform:translateX(-50%);z-index:5}
+.scr{height:100%;border-radius:11.8cqw;overflow:hidden;position:relative;background:#f6f3ee;color:var(--ink);font-size:4.2cqw;line-height:1.4}
+.sl{position:absolute;inset:0;padding:3.5em .9em .9em;opacity:0;transform:translateX(20px);transition:opacity .4s,transform .4s}
+.sl.on{opacity:1;transform:none}
+.t{display:block;border-radius:.9em}
+.row{display:flex;align-items:center;gap:.65em;margin-bottom:.75em}
+.av{width:2.8em;height:2.8em;border-radius:50%;flex:none}
+.bar{height:.68em;border-radius:9px;background:#d9dfee}
+.chips{display:flex;gap:.45em;margin:.2em 0 .8em}
+.chips span,.pill{padding:.28em .8em;border-radius:99px;background:#e8ecf7;font-size:.88em;white-space:nowrap}
+.pill{background:var(--g);color:#fff;margin-left:auto;font-weight:600}
+.mg{columns:2;gap:.55em}.mg .t{margin-bottom:.55em;break-inside:avoid}
+.srch{padding:.6em .95em;border-radius:99px;background:#e8ecf7;color:var(--mut);margin-bottom:.75em}
+.fc{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:18px;font-size:12.5px;font-weight:600;color:#fff;animation:fl 6s ease-in-out infinite alternate}
+.fc .t{width:34px;height:34px;border-radius:11px}
+.f1{left:0;top:14%}.f2{right:0;top:44%;animation-delay:-2s}.f3{left:4%;bottom:10%;animation-delay:-4s}
+@keyframes fl{to{transform:translateY(-12px) rotate(1deg)}}
+
+/* ===== 4. GOM GỌN: GIỚI THIỆU & CÂU CHUYỆN ===== */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.story-card{padding:28px;border-left:5px solid var(--o)}
+.story-card p{margin-bottom:14px;font-size:15.5px;color:var(--ink)}
+.story-card p:last-child{margin-bottom:0;font-weight:600}
+.msg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.msg span{padding:6px 13px;border-radius:99px;background:#fff;box-shadow:0 8px 20px -12px rgba(10,26,63,.25);font-size:13px;font-weight:500;color:var(--ink)}
+
+.who-tags{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 24px}
+.who-tag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#fff;border:1px solid rgba(10,26,63,.08);font-size:13.5px;font-weight:500;color:var(--ink);box-shadow:0 8px 18px -12px rgba(10,26,63,.2)}
+.who-tag .ic{width:16px;height:16px;color:var(--r)}
+
+.vals-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px}
+.val-card{padding:18px 14px;text-align:center}
+.val-card .ico{margin:0 auto 10px;width:38px;height:38px}
+.val-card h3{font-size:16px;margin-bottom:4px}
+.val-card p{font-size:13px;line-height:1.45}
+
+/* ===== 5. GOM GỌN: TÍNH NĂNG + TRẢI NGHIỆM + LÝ DO ===== */
+.fx-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,52px);align-items:center}
+.fx-list{display:grid;gap:10px}
+.fx-item{text-align:left;width:100%;padding:16px 20px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .25s,border-color .25s,transform .25s}
+.fx-item:hover{background:rgba(255,255,255,.1);transform:translateX(4px)}
+.fx-item[aria-selected=true]{background:rgba(255,255,255,.14);border-color:var(--o);box-shadow:0 14px 30px -18px #000}
+.fx-top{display:flex;align-items:center;gap:12px}
+.fx-num{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--g);color:#fff}
+.fx-top h3{font-size:17px;color:#fff}
+.fx-top small{margin-left:auto;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.fx-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
+.fx-item[aria-selected=true] .fx-body{grid-template-rows:1fr}
+.fx-body>div{overflow:hidden}
+.fx-body p{font-size:14px;margin-top:10px}
+.fx-bullets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fx-bullets span{font-size:12.5px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.09);color:#e7edff}
+
+.fx-stage{display:grid;place-items:center;text-align:center;gap:16px;padding:24px;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.tb{padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:600;transition:.25s}
+.tb[aria-pressed=true]{background:var(--g);border-color:transparent}
+.fx-stage p{font-size:13.5px;max-width:360px;min-height:42px}
+
+.why-strip{margin-top:42px;padding-top:34px;border-top:1px solid rgba(255,255,255,.14)}
+.why-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+.why-card{padding:18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.why-card b{font-size:22px;display:block;margin-bottom:6px}
+.why-card h3{font-size:15px;margin-bottom:6px;color:#fff}
+.why-card p{font-size:13px;line-height:1.5}
+
+/* ===== 6. SHOWCASE + LIGHTBOX ===== */
+.ms{columns:3 260px;gap:14px}
+.ms button{display:block;width:100%;margin-bottom:14px;border-radius:20px;position:relative;text-align:left;color:#fff;break-inside:avoid;box-shadow:var(--sh);overflow:hidden}
+.mi{display:block;transition:transform .6s}
+.ms button:hover .mi{transform:scale(1.06)}
+.ms em{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;font-style:normal;font-weight:700;font-size:15px;background:linear-gradient(transparent,rgba(5,12,35,.78));z-index:1}
+.ms small{display:block;font-weight:400;font-size:12.5px;opacity:.9}
+
+.lb{position:fixed;inset:0;z-index:100;display:none;place-items:center;align-content:center;gap:12px;padding:20px;background:rgba(4,10,30,.9);backdrop-filter:blur(8px)}
+.lb.on{display:grid}
+#lbi{width:min(820px,92vw);height:min(60vh,520px);border-radius:22px;box-shadow:0 30px 80px #000a}
+#lbc{color:#fff;font-size:15px}
+.lb button{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.lbx{top:18px;right:18px}.lbp{left:14px;top:50%}.lbn{right:14px;top:50%}
+
+/* ===== 7. DOWNLOAD + GOOGLE SIGN-IN GATE ===== */
+.dl{background:linear-gradient(135deg,#0d3bb5,#c6243f 62%,#ff8a3d);color:#fff;--mut:rgba(255,255,255,.88);--glass:rgba(255,255,255,.14);--bd:rgba(255,255,255,.32)}
+.dlg{display:grid;grid-template-columns:1.18fr .82fr;gap:28px;align-items:center;padding:clamp(24px,4vw,48px);border-radius:32px}
+.dl h2{font-size:clamp(30px,4.2vw,48px)}
+
+.auth-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:16px;background:rgba(7,22,58,.28);border:1px solid rgba(255,255,255,.22);margin:18px 0;font-size:13.5px}
+.auth-user{display:flex;align-items:center;gap:10px}
+.auth-user img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.auth-btn{padding:7px 14px;border-radius:99px;background:#fff;color:var(--deep);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.auth-btn.out{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)}
+
+.dbt{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.bt.wh{background:#fff;color:var(--deep)}
+.bt.ol{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.36)}
+.inf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.inf div{padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-weight:600;font-size:13.5px}
+.inf small{display:block;font-weight:400;opacity:.85;font-size:11.5px}
+.dq{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:13px}
+.qr{width:88px;height:88px;flex:none;border:2px dashed rgba(255,255,255,.55);border-radius:14px;display:grid;place-items:center;text-align:center;padding:6px;font-size:10.5px;overflow:hidden}
+.qr img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.dp{display:grid;place-items:center}
+
+/* ===== 8. GOM GỌN: HỖ TRỢ (FAQ + LIÊN HỆ) & FOOTER ===== */
+.sup-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
+.fq{display:grid;gap:10px;margin-bottom:20px}
+.fi{border-radius:18px}
+.q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;text-align:left;font-weight:600;font-size:15px}
+.q .ic{transition:transform .3s}
+.on .q .ic{transform:rotate(45deg);color:var(--r)}
+.a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.on .a{grid-template-rows:1fr}
+.a>div{overflow:hidden}
+.a p{padding:0 18px 16px;font-size:14px}
+
+.ci-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.soc{display:flex;flex-wrap:wrap;gap:8px}
+.soc a{padding:7px 14px;border-radius:99px;background:#fff;box-shadow:0 8px 20px -12px rgba(10,26,63,.28);font-size:13.5px;font-weight:600}
+
+form.gl{padding:clamp(22px,3.5vw,32px);display:grid;gap:12px}
+label{font-weight:600;font-size:13.5px;display:block;margin-bottom:5px}
+.in{width:100%;padding:12px 14px;border-radius:13px;border:1.5px solid #cfd6e8;background:#fff;font:inherit;color:var(--ink)}
+.in[aria-invalid=true]{border-color:#c4183a}
+textarea.in{min-height:105px;resize:vertical}
+.er{color:#c4183a;font-size:12.5px;min-height:16px}
+.fs{padding:11px 14px;border-radius:12px;font-size:13.5px;display:none}
+.fs.err{display:block;background:#fde8ec;color:#9b1230}
+.fs.ok{display:block;background:#e3f6ea;color:#14663a}
+.fs.info{display:block;background:#e6eeff;color:#1a3f9c}
+
+footer{padding:48px 0 26px}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+footer h4{margin-bottom:12px;font-size:15px}
+footer li{list-style:none;margin-bottom:7px;font-size:14px}
+footer a:hover{color:var(--o)}
+.cp{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+/* ===== 9. MODAL ĐĂNG NHẬP GOOGLE ===== */
+.modal-bg{position:fixed;inset:0;z-index:110;display:none;place-items:center;padding:20px;background:rgba(4,10,30,.75);backdrop-filter:blur(8px)}
+.modal-bg.on{display:grid}
+.modal{width:min(440px,100%);background:#fff;color:var(--ink);border-radius:26px;padding:28px;box-shadow:0 30px 70px -15px #000b;position:relative;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(10px)}}
+.modal-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#eef2fb;display:grid;place-items:center;font-size:18px}
+.modal h3{font-size:22px;margin:10px 0 8px}
+.modal-file{margin:14px 0;padding:12px 14px;border-radius:14px;background:#f4f7ff;border:1px solid #dbe4ff;font-size:13.5px;display:flex;align-items:center;gap:10px}
+.g-box{margin:18px 0 10px;display:grid;gap:10px;justify-items:center}
+.g-demo-note{padding:12px 14px;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;color:#9a3412;line-height:1.5;width:100%}
+.g-btn-fallback{width:100%;min-height:44px;border-radius:12px;border:1px solid #cfd6e8;background:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 12px -6px rgba(0,0,0,.2);transition:background .2s}
+.g-btn-fallback:hover{background:#f8faff}
+
+.ts{position:fixed;left:50%;bottom:24px;z-index:115;translate:-50% 30px;opacity:0;pointer-events:none;padding:12px 20px;border-radius:99px;background:var(--deep);color:#fff;font-size:13.5px;transition:.35s;max-width:92vw;box-shadow:0 12px 30px #0006}
+.ts.on{opacity:1;translate:-50% 0}
+.up{position:fixed;right:18px;bottom:20px;z-index:60;width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;opacity:0;visibility:hidden;transition:.35s;box-shadow:0 10px 24px -8px var(--r)}
+.up.on{opacity:1;visibility:visible}
+
+/* ===== 10. RESPONSIVE ===== */
+@media(max-width:1020px){
+  .burger{display:grid}
+  .nav{position:absolute;top:70px;left:4%;right:4%;flex-direction:column;align-items:stretch;padding:12px;border-radius:22px;background:rgba(7,22,58,.96);backdrop-filter:blur(20px);opacity:0;visibility:hidden;translate:0 -10px;transition:.3s}
+  .nav.open{opacity:1;visibility:visible;translate:none}
+  .nav a{padding:12px 16px}
+  .vals-strip,.why-grid{grid-template-columns:repeat(2,1fr)}
+  .inf{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:860px){
+  .hg,.about-grid,.fx-wrap,.dlg,.sup-grid,.fg{grid-template-columns:1fr}
+  .pw{min-height:430px}
+  .hero{padding-top:96px}
+}
+@media(max-width:560px){
+  .f3{display:none}
+  .vals-strip,.why-grid,.inf{grid-template-columns:1fr}
+  .bt{width:100%}
+  .auth-pill span.name-txt{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;translate:none}
+}
+</style>
+</head>
+<body id="top">
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6bff"/><stop offset=".55" stop-color="#f2455c"/><stop offset="1" stop-color="#ff8a3d"/>
+    </linearGradient>
+  </defs>
+  <symbol id="lg" viewBox="0 0 40 40">
+    <path d="M7 5h26a3 3 0 0 1 3 3v15c0 8.3-7.2 13-16 13S4 31.3 4 23V8a3 3 0 0 1 3-3z" fill="url(#gg)"/>
+    <path d="M4 13h32" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+    <circle cx="20" cy="23" r="6.5" fill="#fff"/>
+    <circle cx="20" cy="23" r="2.8" fill="url(#gg)"/>
+  </symbol>
+</svg>
+
+<div id="ld" aria-hidden="true"><svg width="60" height="60"><use href="#lg"/></svg></div>
+
+<!-- ===== HEADER ===== -->
+<header class="hd">
+  <div class="w">
+    <a class="logo" href="#top" aria-label="PocketUs – Trang chủ">
+      <svg width="32" height="32"><use href="#lg"/></svg>
+      <span>Pocket<b>Us</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Điều hướng chính">
+      <a href="#top">Trang chủ</a>
+      <a href="#about">Giới thiệu</a>
+      <a href="#features">Tính năng</a>
+      <a href="#showcase">Khám phá</a>
+      <a href="#download">Tải xuống</a>
+      <a href="#support">Hỗ trợ</a>
+    </nav>
+    <div class="hd-actions">
+      <button class="auth-pill" id="hdAuth" type="button" aria-label="Tài khoản Google">
+        <span class="auth-av" id="hdAv">G</span>
+        <span class="name-txt" id="hdAuthTxt">Đăng nhập</span>
+      </button>
+      <button class="burger" id="bg" aria-label="Mở menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 1. HERO ===== -->
+  <section class="hero dk">
+    <div class="aur" data-p="-.1"><i></i><i></i><i></i></div>
+    <div class="w hg">
+      <div>
+        <span class="bd"><i></i>Introducing Memory Vien Pro</span>
+        <h1>Your Memories. <span class="gt">Your Moments.</span> Your World.</h1>
+        <p class="lead">Lưu giữ khoảnh khắc. Kết nối những điều ý nghĩa.</p>
+        <p>Memory Vien Pro mang đến một không gian để bạn lưu giữ hình ảnh, video, chia sẻ câu chuyện và kết nối với mọi người thông qua những khoảnh khắc đáng nhớ.</p>
+        <div class="cta">
+          <a class="bt p" href="#features">Khám phá ứng dụng</a>
+          <a class="bt s" href="#download">Tải Memory Vien Pro</a>
+        </div>
+        <p class="slg">“Every Moment Deserves to Be Remembered.”</p>
+      </div>
+      <div class="pw" id="hp"></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. GIỚI THIỆU & CÂU CHUYỆN (GOM GỌN) ===== -->
+  <section id="about">
+    <div class="w">
+      <div class="about-grid">
+        <div class="rv">
+          <p class="ey">Câu chuyện thương hiệu</p>
+          <h2>Một nơi dành cho <span class="gt">những điều không muốn quên.</span></h2>
+          <div class="gl story-card">
+            <p>Trong cuộc sống, chúng ta luôn tạo ra những khoảnh khắc đáng nhớ: một chuyến đi, buổi gặp mặt hay một ngày bình dị bên người thân.</p>
+            <p>Theo thời gian, hình ảnh và video dễ bị thất lạc hoặc nằm rải rác ở nhiều thiết bị. Memory Vien Pro tạo ra một không gian thống nhất để lưu giữ và chia sẻ những dấu ấn ấy.</p>
+            <p>“Khoảnh khắc có thể trôi qua, nhưng câu chuyện đằng sau chúng vẫn luôn đáng được lưu giữ.”</p>
+          </div>
+          <div class="msg" id="msg"></div>
+        </div>
+
+        <div class="rv">
+          <p class="ey">Giới thiệu</p>
+          <h2>Memory Vien Pro là gì?</h2>
+          <p style="margin-bottom:14px">Là ứng dụng hướng đến việc lưu giữ kỷ niệm cá nhân: đăng tải, quản lý, chia sẻ hình ảnh và video, đồng thời kết nối với bạn bè thông qua những câu chuyện chung.</p>
+          <h3 style="font-size:17px;margin-top:18px">Ứng dụng dành cho ai?</h3>
+          <div class="who-tags" id="who"></div>
+        </div>
+      </div>
+
+      <!-- 5 Giá trị cốt lõi gom thành 1 hàng gọn -->
+      <div class="vals-strip" id="vals"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. TÍNH NĂNG, TRẢI NGHIỆM & LÝ DO (GOM GỌN) ===== -->
+  <section id="features" class="dk" style="overflow:hidden">
+    <div class="aur" style="opacity:.45"><i></i><i></i><i></i></div>
+    <div class="w" style="position:relative;z-index:1">
+      <div class="hd2">
+        <p class="ey">Tính năng & Trải nghiệm</p>
+        <h2>Mọi thứ để <span class="gt">giữ lại khoảnh khắc.</span></h2>
+        <p>Chọn từng tính năng bên trái hoặc chuyển màn hình bên phải để xem mô phỏng trực tiếp.</p>
+      </div>
+
+      <div class="fx-wrap">
+        <div class="fx-list" id="ftl" role="tablist" aria-label="Danh sách tính năng"></div>
+        <div class="fx-stage">
+          <div class="tabs" id="tabs"></div>
+          <div id="exph"></div>
+          <p id="exd" aria-live="polite"></p>
+          <p class="note">Giao diện minh họa dựng bằng HTML/CSS.</p>
+        </div>
+      </div>
+
+      <div class="why-strip">
+        <p class="ey">Tại sao Memory Vien Pro?</p>
+        <div class="why-grid" id="wy"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. KHÔNG GIAN KỶ NIỆM ===== -->
+  <section id="showcase" class="alt">
+    <div class="w">
+      <div class="hd2">
+        <p class="ey">Không gian kỷ niệm</p>
+        <h2>Cảm nhận tinh thần của ứng dụng <span class="gt">ngay từ hôm nay.</span></h2>
+        <p>Bạn bè, gia đình, du lịch, thiên nhiên, đời thường và dịp đặc biệt. Nhấn vào từng khung để phóng to.</p>
+      </div>
+      <div class="ms" id="ms"></div>
+      <p class="note">Hình minh họa CSS. Có thể thay ảnh thật bằng cách thêm URL vào phần tử thứ 5 trong mảng <code>GAL</code>.</p>
+    </div>
+  </section>
+
+  <!-- ===== 5. TẢI ỨNG DỤNG & TÀI LIỆU (YÊU CẦU ĐĂNG NHẬP GOOGLE) ===== -->
+  <section id="download" class="dl">
+    <div class="w">
+      <div class="dlg gl">
+        <div>
+          <p class="ey" style="color:#fff">Download</p>
+          <h2>Your Next Memory Starts Here.</h2>
+          <p>Đăng nhập tài khoản Google để xác thực và tải xuống bộ cài đặt hoặc tài liệu giới thiệu của Memory Vien Pro.</p>
+
+          <!-- Thanh trạng thái tài khoản Google -->
+          <div class="auth-bar" id="dlAuthBar"></div>
+
+          <div class="dbt">
+            <button type="button" class="bt wh" data-dl="android">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
+              Tải cho Android
+            </button>
+            <button type="button" class="bt wh" data-dl="ios">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
+              Tải cho iOS
+            </button>
+            <button type="button" class="bt ol" data-dl="guide">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg>
+              Tải tài liệu giới thiệu
+            </button>
+          </div>
+
+          <div class="inf">
+            <div><small>Phiên bản</small><span data-c="version"></span></div>
+            <div><small>Dung lượng</small><span data-c="size"></span></div>
+            <div><small>Hệ điều hành</small><span data-c="os"></span></div>
+            <div><small>Cập nhật</small><span data-c="updated"></span></div>
+          </div>
+
+          <div class="dq">
+            <div class="qr" id="qr">QR tải ứng dụng</div>
+            <p>Quét mã QR hoặc nhấn nút tải ở trên. Mọi liên kết file và Google Client ID được cấu hình trong <code>CONFIG</code>.</p>
+          </div>
+        </div>
+
+        <div class="dp" id="dp"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. HỖ TRỢ: FAQ & LIÊN HỆ (GOM GỌN) ===== -->
+  <section id="support" class="alt">
+    <div class="w">
+      <div class="hd2">
+        <p class="ey">Hỗ trợ & Liên hệ</p>
+        <h2>Giải đáp nhanh & <span class="gt">lắng nghe góp ý.</span></h2>
+      </div>
+
+      <div class="sup-grid">
+        <div>
+          <div class="fq" id="fq"></div>
+          <div class="ci-row">
+            <span style="font-size:13.5px;font-weight:600">Email: <a id="em" style="color:var(--b)"></a></span>
+            <div class="soc">
+              <a data-k="facebook" href="#support">Fanpage</a>
+              <a data-k="instagram" href="#support">Instagram</a>
+              <a data-k="youtube" href="#support">YouTube</a>
+              <a data-k="tiktok" href="#support">TikTok</a>
+            </div>
+          </div>
+        </div>
+
+        <form class="gl rv" id="f" novalidate>
+          <h3 style="font-size:20px;margin-bottom:2px">Gửi phản hồi cho đội ngũ</h3>
+          <div><label for="n">Họ và tên</label><input class="in" id="n" name="name" autocomplete="name"><div class="er" data-e="name"></div></div>
+          <div><label for="e">Email</label><input class="in" id="e" name="email" type="email" autocomplete="email"><div class="er" data-e="email"></div></div>
+          <div><label for="m">Nội dung phản hồi</label><textarea class="in" id="m" name="msg"></textarea><div class="er" data-e="msg"></div></div>
+          <button class="bt p" type="submit">Gửi phản hồi</button>
+          <div class="fs" id="fs" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section id="terms" class="alt" aria-labelledby="terms-title">
+    <div class="w">
+      <div class="hd2">
+        <p class="ey">Thông tin pháp lý</p>
+        <h2 id="terms-title">Điều khoản sử dụng</h2>
+        <p>Khi truy cập và sử dụng PocketUs, bạn đồng ý tuân thủ các điều khoản dưới đây.</p>
+      </div>
+      <div class="gl" style="padding:clamp(20px,4vw,34px)">
+        <h3 style="margin-bottom:10px">1. Sử dụng dịch vụ</h3>
+        <p>Người dùng cần cung cấp thông tin chính xác, tự chịu trách nhiệm về hoạt động trên tài khoản và không sử dụng website cho mục đích trái pháp luật.</p>
+        <h3 style="margin:20px 0 10px">2. Nội dung do người dùng đăng tải</h3>
+        <p>Bạn phải có quyền sử dụng đối với hình ảnh, video, liên kết và nội dung mình chia sẻ. Không đăng tải nội dung xâm phạm quyền riêng tư, bản quyền, danh dự hoặc quyền lợi hợp pháp của người khác.</p>
+        <h3 style="margin:20px 0 10px">3. Quyền quản lý nội dung</h3>
+        <p>Quản trị viên có thể cập nhật, ẩn hoặc xóa nội dung để duy trì hoạt động và an toàn của website.</p>
+        <h3 style="margin:20px 0 10px">4. Giới hạn trách nhiệm</h3>
+        <p>Website được cung cấp nhằm hỗ trợ giới thiệu và chia sẻ kỷ niệm. Người dùng cần tự sao lưu dữ liệu quan trọng và thận trọng khi mở liên kết bên ngoài.</p>
+        <h3 style="margin:20px 0 10px">5. Cập nhật điều khoản</h3>
+        <p>Điều khoản có thể được điều chỉnh khi website thay đổi. Phiên bản được công bố trên trang này là phiên bản áp dụng hiện tại.</p>
+        <p style="margin-top:18px;font-size:12.5px">Lưu ý: Đây là điều khoản mẫu cho website; chủ website nên rà soát và điều chỉnh theo cách thức thu thập, lưu trữ và xử lý dữ liệu thực tế.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="dk">
+  <div class="w">
+    <div class="fg">
+      <div>
+        <a class="logo" href="#top"><svg width="34" height="34"><use href="#lg"/></svg><span>Pocket<b>Us</b></span></a>
+        <p style="margin:12px 0 4px;color:#fff;font-size:14px">Ứng dụng giới thiệu: <b>Memory Vien Pro</b></p>
+        <p style="font-size:13.5px">Không gian lưu giữ, chia sẻ khoảnh khắc và kết nối mọi người. “Every Moment Deserves to Be Remembered.”</p>
+      </div>
+      <div>
+        <h4>Điều hướng</h4>
+        <ul>
+          <li><a href="#about">Giới thiệu</a></li>
+          <li><a href="#features">Tính năng</a></li>
+          <li><a href="#showcase">Khám phá</a></li>
+          <li><a href="#download">Tải ứng dụng</a></li>
+          <li><a href="#support">Hỗ trợ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Thông tin</h4>
+        <ul>
+          <li><a data-k="privacy" href="#top">Chính sách bảo mật</a></li>
+          <li><a data-k="terms" href="#terms">Điều khoản sử dụng</a></li>
+          <li><a href="#support">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cp">
+      <span>© <span id="yr"></span> PocketUs – Memory Vien Pro.</span>
+      <span>Bảo lưu mọi quyền.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Lightbox xem ảnh -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
+  <button class="lbx" id="lbx" aria-label="Đóng">✕</button>
+  <button class="lbp" id="lbp" aria-label="Ảnh trước">‹</button>
+  <button class="lbn" id="lbn" aria-label="Ảnh sau">›</button>
+  <div id="lbi"></div>
+  <p id="lbc"></p>
+</div>
+
+<!-- Modal Đăng nhập Google khi tải file -->
+<div class="modal-bg" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <button class="modal-x" id="authClose" type="button" aria-label="Đóng">✕</button>
+    <svg width="36" height="36"><use href="#lg"/></svg>
+    <h3 id="authTitle">Đăng nhập Google để tiếp tục</h3>
+    <p style="font-size:14px">Vui lòng đăng nhập bằng tài khoản Google của bạn để xác thực trước khi tải file từ PocketUs.</p>
+    <div class="modal-file" id="pendingBox" style="display:none">
+      <svg class="ic" style="color:var(--b)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      <div><small style="color:var(--mut);display:block">Tệp đang chọn tải</small><b id="pendingName"></b></div>
+    </div>
+    <div class="g-box" id="gBox"></div>
+  </div>
+</div>
+
+<button class="up" id="up" aria-label="Lên đầu trang">
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg>
+</button>
+<div class="ts" id="ts" role="status"></div>
+
 <script>
-/* ====== ĐIỀN THÔNG TIN SUPABASE CỦA BẠN / FILL IN YOUR SUPABASE KEYS ====== */
-const SB_URL='https://kaejyafoppimwglccfbr.supabase.co', SB_KEY='sb_publishable_6WJnWTCEPkWz6xcx06fmfg_P7XTbPBQ';
-/* ========================================================================= */
-const sb=SB_URL&&SB_KEY?supabase.createClient(SB_URL,SB_KEY):null;
-const T={vi:{tag:'Chia sẻ khoảnh khắc, kết nối bạn bè',login:'Đăng nhập',signup:'Đăng ký',pass:'Mật khẩu',user:'Tên người dùng',dn:'Tên hiển thị',noAcc:'Chưa có tài khoản?',hasAcc:'Đã có tài khoản?',checkMail:'Hãy kiểm tra email để xác nhận tài khoản',badUser:'Tên người dùng: 3–20 ký tự (chữ, số, _)',home:'Trang chủ',explore:'Khám phá',create:'Đăng bài',friends:'Bạn bè',me:'Tôi',eHome:'Chưa có bài đăng nào',eHomeS:'Đăng khoảnh khắc đầu tiên hoặc kết bạn để xem bài của bạn bè.',searchP:'Tìm người dùng…',none:'Không tìm thấy ai',pubPosts:'Bài đăng công khai',eExp:'Chưa có bài công khai nào',pick:'Chọn ảnh hoặc video',pickS:'Tối đa 50MB',cap:'Viết chú thích…',pub:'Công khai',post:'Đăng',posting:'Đang đăng…',posted:'Đã đăng bài',add:'Kết bạn',sent:'Đã gửi',accept:'Chấp nhận',decline:'Từ chối',reqs:'Lời mời kết bạn',flist:'Danh sách bạn bè',pend:'Đã gửi lời mời',remove:'Xóa',cancel:'Hủy',eFr:'Chưa có bạn bè. Tìm người ở mục Khám phá.',lang:'Ngôn ngữ',logout:'Đăng xuất',posts:'Bài đăng',myPosts:'Bài của tôi',copied:'Đã sao chép liên kết',delQ:'Xóa bài đăng này?',big:'File quá lớn (tối đa 50MB)',s0:'Kết nối Supabase để bắt đầu',s1:'Tạo dự án tại supabase.com',s2:'Chạy file supabase-setup.sql trong SQL Editor',s3:'Dán Project URL và anon key vào đầu phần script của file HTML'},
-en:{tag:'Share moments, connect with friends',login:'Log in',signup:'Sign up',pass:'Password',user:'Username',dn:'Display name',noAcc:'No account yet?',hasAcc:'Already have an account?',checkMail:'Check your email to confirm your account',badUser:'Username: 3–20 characters (letters, digits, _)',home:'Home',explore:'Explore',create:'Post',friends:'Friends',me:'Me',eHome:'No posts yet',eHomeS:'Share your first moment or add friends to see theirs.',searchP:'Search people…',none:'Nobody found',pubPosts:'Public posts',eExp:'No public posts yet',pick:'Choose a photo or video',pickS:'Up to 50MB',cap:'Write a caption…',pub:'Public',post:'Post',posting:'Posting…',posted:'Posted',add:'Add friend',sent:'Sent',accept:'Accept',decline:'Decline',reqs:'Friend requests',flist:'Friends',pend:'Sent requests',remove:'Remove',cancel:'Cancel',eFr:'No friends yet. Find people in Explore.',lang:'Language',logout:'Log out',posts:'Posts',myPosts:'My posts',copied:'Link copied',delQ:'Delete this post?',big:'File too large (max 50MB)',s0:'Connect Supabase to get started',s1:'Create a project at supabase.com',s2:'Run supabase-setup.sql in the SQL Editor',s3:'Paste the Project URL and anon key at the top of the HTML file script'}};
-let L='vi',me=null,tab='home',mode='login',started=0;try{L=localStorage.lang||'vi'}catch{}
-const P={},$=s=>document.querySelector(s),t=k=>T[L][k]||k,set=h=>$('#view').innerHTML=h;
-const I={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',compass:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',heart:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'};
-const ic=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
-const logo='<div class="logo"><i></i>Lumi</div>';
-const av=u=>`<div class="av">${esc((u.display_name||u.username||'?')[0].toUpperCase())}</div>`;
-const nm=u=>esc(u.display_name||u.username);
-const langSeg=()=>`<div class="seg">${['vi','en'].map(l=>`<button class="${l==L?'on':''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('')}</div>`;
-const empty=(i,a,b,go)=>`<div class="empty glass">${ic(i)}<h3>${t(a)}</h3><p>${b?t(b):''}</p>${go?`<button class="btn s" style="margin:14px auto 0" onclick="go('${go}')">${t(go)}</button>`:''}</div>`;
-let tmr;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove('on'),2800)};
-const ago=d=>{const s=(new Date(d)-Date.now())/1000,r=new Intl.RelativeTimeFormat(L,{numeric:'auto',style:'short'});for(const[u,n]of[['day',86400],['hour',3600],['minute',60]])if(Math.abs(s)>=n)return r.format(Math.round(s/n),u);return r.format(0,'second')};
-function setLang(l){L=l;try{localStorage.lang=l}catch{}document.documentElement.lang=l;me?(shell(),go(tab)):(sb?authUI():setupUI())}
+/* ===== 1. CẤU HÌNH ===== */
+const CONFIG = {
+  siteName: "PocketUs",
+  appName: "Memory Vien Pro",
+  // Dán Google OAuth 2.0 Client ID của bạn vào đây để bật nút Đăng nhập Google thật:
+  // Ví dụ: "1234567890-abcxyz.apps.googleusercontent.com"
+  googleClientId: "922358316692-ea2ek7mklc87jk2e447l2ipd6071nds3.apps.googleusercontent.com",
+  links: {
+    android: "", // Ví dụ: "files/MemoryVienPro-v1.0.apk" hoặc link Google Play
+    ios: "",     // Ví dụ: link App Store hoặc file .ipa
+    guide: "",   // Nếu để trống, sau khi đăng nhập sẽ tự tạo file tóm tắt .txt để bạn kiểm thử tải về
+    privacy: "",
+    terms: ""
+  },
+  email: "", // Ví dụ: "hotro@pocketus.vn"
+  social: { facebook: "", instagram: "", youtube: "", tiktok: "" },
+  app: { version: "1.0.0", size: "42 MB", os: "Android 10+ / iOS 15+", updated: "2026", qrImage: "" },
+  formEndpoint: "" // URL POST JSON (để trống = dùng ứng dụng email)
+};
 
-function setupUI(){$('#app').innerHTML=`<div class="auth"><div class="glass"><div class="flex">${logo}${langSeg()}</div><h2 style="margin:22px 0 14px">${t('s0')}</h2>${['s1','s2','s3'].map(k=>`<div class="row glass" style="padding:12px 16px">${t(k)}</div>`).join('')}</div></div>`}
-function authUI(){const s=mode=='signup';$('#app').innerHTML=`<div class="auth"><div class="glass"><div class="flex">${logo}${langSeg()}</div><h2 style="margin:22px 0 4px;font-size:26px">${t(mode)}</h2><p class="mu" style="margin-bottom:18px">${t('tag')}</p><form onsubmit="return auth(event)">${s?`<input class="in" name="username" placeholder="${t('user')}" required><input class="in" name="dn" placeholder="${t('dn')}">`:''}<input class="in" name="email" type="email" placeholder="Email" required><input class="in" name="password" type="password" minlength="6" placeholder="${t('pass')}" required><button class="btn">${t(mode)}</button></form><p class="mu" style="text-align:center;margin-top:16px">${t(s?'hasAcc':'noAcc')} <a href="#" onclick="mode=mode=='login'?'signup':'login';authUI();return false" style="color:#7ff0cf;font-weight:700">${t(s?'login':'signup')}</a></p></div></div>`}
-async function auth(e){e.preventDefault();const f=e.target,v=n=>f[n].value.trim(),b=f.querySelector('.btn');b.disabled=1;
- try{if(mode=='login'){await q(sb.auth.signInWithPassword({email:v('email'),password:f.password.value}))}
- else{if(!/^\w{3,20}$/.test(v('username')))throw Error(t('badUser'));const d=await q(sb.auth.signUp({email:v('email'),password:f.password.value,options:{data:{username:v('username').toLowerCase(),display_name:v('dn')||v('username')}}}));if(!d.session)toast(t('checkMail'))}}
- catch(x){toast(x.message)}b.disabled=0;return false}
+/* ===== 2. DỮ LIỆU NỘI DUNG ===== */
+const FEATURES = [
+  ["Personal Memories","Kỷ niệm cá nhân","Không gian riêng để đặt hình ảnh, video và dấu ấn cá nhân vào đúng chỗ.",["Đăng tải ảnh & video","Lưu giữ khoảnh khắc riêng","Quản lý nội dung cá nhân"],"prof"],
+  ["Share Moments","Chia sẻ khoảnh khắc","Chia sẻ hình ảnh, video cùng câu chuyện đi kèm với mọi người.",["Đăng nội dung công khai","Kể chuyện qua ảnh & video","Tạo sự kết nối"],"post"],
+  ["Friends & Connections","Kết nối bạn bè","Tìm kiếm bạn bè và cùng nhau lưu giữ những kỷ niệm chung của cả nhóm.",["Tìm kiếm & kết bạn","Xây dựng mạng lưới","Lưu kỷ niệm chung"],"fr"],
+  ["Memory Gallery","Bộ sưu tập kỷ niệm","Sắp xếp ảnh và video trực quan thành từng bộ sưu tập dễ tìm lại.",["Hiển thị trực quan","Phân nhóm theo chủ đề","Khám phá lại ký ức"],"gal"],
+  ["Discover","Khám phá","Xem các khoảnh khắc được cộng đồng chia sẻ công khai và câu chuyện thú vị.",["Nội dung cộng đồng","Tìm kiếm khoảnh khắc","Góc nhìn mới"],"dis"],
+  ["Personalization","Cá nhân hóa","Quản lý thông tin và tùy chỉnh trải nghiệm theo phong cách riêng của bạn.",["Không gian cá nhân","Quản lý hồ sơ","Tùy chỉnh trải nghiệm"],"prof"]
+];
 
-function shell(){$('#app').innerHTML=`<header class="top glass">${logo}${langSeg()}</header><main id="view"></main><nav class="nav glass">${[['home','home'],['explore','compass'],['create','plus'],['friends','users'],['me','user']].map(([k,i])=>`<button data-k="${k}" class="${k=='create'?'mk':''}" onclick="go('${k}')" aria-label="${t(k)}">${ic(i)}<span>${t(k)}</span></button>`).join('')}</nav>`}
-function go(k){tab=k;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));scrollTo(0,0);document.querySelectorAll('.ov').forEach(o=>o.remove());
- ({home:vHome,explore:vExplore,create:vCreate,friends:vFriends,me:vMe})[k]().catch(e=>toast(e.message))}
+const SHOTS = [
+  ["Trang cá nhân","prof","Không gian cá nhân, nơi xem lại kỷ niệm và hồ sơ của bạn."],
+  ["Thư viện ảnh","gal","Hình ảnh và video được trưng bày trực quan theo bộ sưu tập."],
+  ["Bài đăng","post","Chia sẻ khoảnh khắc cùng câu chuyện đáng nhớ đi kèm."],
+  ["Kết nối bạn bè","fr","Tìm kiếm, kết bạn và cùng nhau lưu giữ kỷ niệm chung."],
+  ["Khám phá","dis","Khám phá những câu chuyện được cộng đồng chia sẻ công khai."]
+];
 
-const SEL='*,profiles(username,display_name),likes(user_id)';
-async function friendIds(){const d=await q(sb.from('friendships').select('requester,addressee').eq('status','accepted').or(`requester.eq.${me.id},addressee.eq.${me.id}`));return d.map(x=>x.requester==me.id?x.addressee:x.requester)}
-const media=(p,th)=>p.media_type=='video'?(th?`<video src="${esc(p.media_url)}#t=0.1" muted playsinline preload="metadata"></video>`:`<video src="${esc(p.media_url)}" controls playsinline preload="metadata"></video>`):`<img src="${esc(p.media_url)}" loading="lazy" alt="">`;
-const card=p=>{P[p.id]=p;const u=p.profiles||{},on=p.likes.some(l=>l.user_id==me.id);return `<article class="post glass"><header>${av(u)}<div><b>${nm(u)}</b><small>@${esc(u.username)} · ${ago(p.created_at)}</small></div>${ic(p.visibility=='public'?'globe':'users')}</header>${media(p)}<div class="act"><button class="lk ${on?'on':''}" onclick="like('${p.id}',this)">${ic('heart')}<b>${p.likes.length}</b></button><button onclick="share('${p.id}')">${ic('share')}</button>${p.user_id==me.id?`<button onclick="del('${p.id}')">${ic('trash')}</button>`:''}</div>${p.caption?`<p>${esc(p.caption)}</p>`:''}</article>`};
-const grid=d=>d.length?`<div class="grid">${d.map(p=>(P[p.id]=p,`<div class="it" onclick="openPost('${p.id}')">${media(p,1)}</div>`)).join('')}</div>`:empty('image','eExp','');
-function like(id,el){const p=P[id],i=p.likes.findIndex(l=>l.user_id==me.id);
- if(i>-1){p.likes.splice(i,1);sb.from('likes').delete().match({post_id:id,user_id:me.id}).then(()=>{})}else{p.likes.push({user_id:me.id});sb.from('likes').insert({post_id:id,user_id:me.id}).then(()=>{})}
- el.classList.toggle('on',i<0);el.querySelector('b').textContent=p.likes.length}
-async function share(id){const u=P[id].media_url;try{if(navigator.share)await navigator.share({url:u});else{await navigator.clipboard.writeText(u);toast(t('copied'))}}catch{}}
-async function del(id){if(!confirm(t('delQ')))return;try{const p=P[id];await sb.storage.from('media').remove([decodeURIComponent(p.media_url.split('/media/')[1])]);await q(sb.from('posts').delete().eq('id',id));go(tab)}catch(e){toast(e.message)}}
-function openPost(id){const o=document.createElement('div');o.className='ov';o.innerHTML=card(P[id]);o.onclick=e=>{if(e.target==o)o.remove()};document.body.append(o)}
+const MSG = ["Lưu giữ mọi khoảnh khắc","Kết nối bằng câu chuyện","Không gian ký ức riêng"];
+const WHO = [["photo","Lưu giữ kỷ niệm cá nhân"],["share","Nhóm bạn chia sẻ khoảnh khắc"],["users","Gia đình lưu trữ ảnh & video"],["compass","Người yêu nhiếp ảnh"],["heart","Bất kỳ ai trân trọng ký ức"]];
+const VALS = [
+  ["photo","Lưu giữ","Giữ lại khoảnh khắc trước khi thất lạc."],
+  ["share","Chia sẻ","Kể câu chuyện bằng ảnh và video."],
+  ["users","Kết nối","Gần nhau hơn qua từng kỷ niệm."],
+  ["compass","Khám phá","Tìm thấy nhiều góc nhìn mới."],
+  ["heart","Ghi nhớ","Để điều quan trọng không bị quên."]
+];
+const WHY = [
+  ["Không gian riêng biệt","Gom ảnh và video đang rải rác về một nơi gọn gàng."],
+  ["Chia sẻ đúng người","Kể lại khoảnh khắc cùng câu chuyện đi kèm."],
+  ["Kết nối bạn bè","Biến khoảnh khắc riêng thành kỷ niệm chung."],
+  ["Bộ sưu tập cá nhân","Sắp xếp theo dấu ấn và chủ đề của riêng bạn."],
+  ["Dễ dàng nhìn lại","Tìm lại bất kỳ ký ức cũ nào chỉ trong vài giây."]
+];
+const FAQ = [
+  ["Memory Vien Pro là ứng dụng gì?","Ứng dụng giúp lưu giữ, quản lý, chia sẻ hình ảnh và video, đồng thời kết nối bạn bè thông qua những kỷ niệm."],
+  ["Vì sao cần đăng nhập Google khi tải file?","Xác thực tài khoản Google giúp đảm bảo người tải hợp lệ, chống tải tự động và quản lý phiên bản tải xuống thuận tiện hơn."],
+  ["PocketUs và Memory Vien Pro khác nhau thế nào?","PocketUs là website giới thiệu sản phẩm, còn Memory Vien Pro là tên ứng dụng được giới thiệu."],
+  ["Ứng dụng hỗ trợ thiết bị nào?","Hỗ trợ nền tảng Android và iOS theo thông tin cấu hình trong mục Tải xuống."],
+  ["Làm sao liên hệ với đội ngũ phát triển?","Bạn có thể dùng biểu mẫu ở mục Hỗ trợ bên cạnh hoặc email hỗ trợ khi được cập nhật."]
+];
+const GAL = [
+  ["Bạn bè","Tiếng cười buổi chiều muộn",260,4],
+  ["Gia đình","Bữa cơm cuối tuần",200,2],
+  ["Du lịch","Con đường dẫn ra biển",230,3],
+  ["Thiên nhiên","Sương sớm trên đồi",270,5],
+  ["Đời thường","Ly cà phê buổi sáng",190,6],
+  ["Dịp đặc biệt","Một ngày đáng nhớ",240,1]
+];
 
-async function vHome(){const ids=await friendIds(),d=await q(sb.from('posts').select(SEL).in('user_id',[me.id,...ids]).order('created_at',{ascending:false}).limit(50));set(d.length?d.map(card).join(''):empty('image','eHome','eHomeS','create'))}
-async function vExplore(){set(`<div class="srch glass">${ic('search')}<input id="q" placeholder="${t('searchP')}" autocomplete="off"></div><div id="ppl"></div><h3>${t('pubPosts')}</h3><div id="gr"></div>`);
- let tm;$('#q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>people(e.target.value).catch(x=>toast(x.message)),350)};
- $('#gr').innerHTML=grid(await q(sb.from('posts').select(SEL).eq('visibility','public').order('created_at',{ascending:false}).limit(60)))}
-const row=(u,a)=>`<div class="row glass">${av(u)}<div><b>${nm(u)}</b><small>@${esc(u.username)}</small></div>${a}</div>`;
-async function people(s){s=s.replace(/[%_,()*]/g,'').trim();const el=$('#ppl');if(!s)return el.innerHTML='';const d=await q(sb.from('profiles').select('*').ilike('username',`%${s}%`).neq('id',me.id).limit(8));
- el.innerHTML=d.map(u=>row(u,`<button class="btn s" onclick="addF('${u.id}',this)">${t('add')}</button>`)).join('')||`<p class="mu" style="padding:6px 6px 0">${t('none')}</p>`}
-async function addF(id,b){const{error}=await sb.from('friendships').insert({requester:me.id,addressee:id});if(error&&error.code!='23505')return toast(error.message);b.outerHTML=`<span class="mu">${t('sent')}</span>`}
+/* ===== 3. TIỆN ÍCH & HIỂN THỊ GIAO DIỆN ===== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const IC = {
+  photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M17 14c2.5 0 4 2 4 5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  heart:'<path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const G = [
+  "linear-gradient(135deg,#1f6bff,#7fb8ff)","linear-gradient(135deg,#f2455c,#ffb08a)",
+  "linear-gradient(135deg,#ff8a3d,#ffd27a)","linear-gradient(160deg,#0b2a7a,#3b82f6 60%,#ffb36b)",
+  "linear-gradient(135deg,#7b2ff7,#f2455c)","linear-gradient(135deg,#0e9f8e,#a7f0c6)",
+  "linear-gradient(135deg,#ff6a88,#ffb347)","linear-gradient(180deg,#27408b,#f2455c 70%,#ff8a3d)"
+];
+const bg = i => `radial-gradient(circle at 72% 26%,#fffa 0 9%,#0000 10%),radial-gradient(ellipse 80% 38% at 25% 108%,#0007 0 70%,#0000 71%),${G[i%8]}`;
+const t = (i,h) => `<i class="t" style="background:${G[i%8]};height:${h}em"></i>`;
+const tiles = s => [5.5,4,5,7.2,4.4,5.8].map((h,i)=>t(s+i,h)).join('');
 
-function vCreate(){let file,vis='public';
- set(`<div class="glass pad"><label class="drop">${ic('image')}<b>${t('pick')}</b><small>${t('pickS')}</small><input type="file" id="f" accept="image/*,video/*" hidden></label><div id="pv"></div><textarea id="cap" class="in" rows="3" placeholder="${t('cap')}"></textarea><div class="seg" id="vs" style="margin-bottom:14px"><button class="on" data-v="public">${ic('globe')}${t('pub')}</button><button data-v="friends">${ic('users')}${t('friends')}</button></div><button class="btn" id="go">${t('post')}</button></div>`);
- $('#f').onchange=e=>{file=e.target.files[0];if(!file)return;if(file.size>52428800){file=null;return toast(t('big'))}const u=URL.createObjectURL(file);$('#pv').innerHTML=file.type.startsWith('video')?`<video src="${u}" controls playsinline></video>`:`<img src="${u}" alt="">`};
- $('#vs').onclick=e=>{const b=e.target.closest('button');if(!b)return;vis=b.dataset.v;[...$('#vs').children].forEach(x=>x.classList.toggle('on',x==b))};
- $('#go').onclick=async e=>{if(!file)return toast(t('pick'));const b=e.currentTarget;b.disabled=1;b.textContent=t('posting');
-  try{const path=`${me.id}/${Date.now()}-${file.name.replace(/[^\w.-]/g,'_')}`;await q(sb.storage.from('media').upload(path,file,{contentType:file.type}));
-   await q(sb.from('posts').insert({user_id:me.id,caption:$('#cap').value.trim(),media_url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,media_type:file.type.startsWith('video')?'video':'image',visibility:vis}));toast(t('posted'));go('home')}
-  catch(x){toast(x.message);b.disabled=0;b.textContent=t('post')}}}
+const SCR = {
+  prof:s=>`<div class="row"><i class="av" style="background:${G[s%8]}"></i><div><b>Tên của bạn</b><div class="bar" style="width:6.5em;margin-top:.35em"></div></div></div><div class="chips"><span>Kỷ niệm</span><span>Bộ sưu tập</span><span>Bạn bè</span></div><div class="mg">${tiles(s)}</div>`,
+  gal:s=>`<div class="chips"><span>Tất cả</span><span>Du lịch</span><span>Gia đình</span></div><div class="mg">${tiles(s+2)}${t(s+1,4.8)}</div>`,
+  dis:s=>`<div class="srch">Tìm khoảnh khắc…</div><div class="mg">${tiles(s+3)}</div>`,
+  post:s=>`<div class="row"><i class="av" style="background:${G[s%8]}"></i><div><b>Tên của bạn</b><div class="bar" style="width:5em;margin-top:.35em"></div></div></div>${t(s+1,20)}<div class="row" style="margin:.7em 0 .45em;color:var(--r)">${ic('heart')}${ic('share')}</div><div class="bar" style="width:88%;margin-bottom:.45em"></div><div class="bar" style="width:60%"></div>`,
+  fr:s=>`<b style="font-size:1.15em">Bạn bè</b><div class="srch" style="margin-top:.55em">Tìm kiếm bạn bè…</div>${[0,1,2,3,4].map(i=>`<div class="row"><i class="av" style="background:${G[(s+i)%8]}"></i><div class="bar" style="width:6em"></div><span class="pill">Kết bạn</span></div>`).join('')}`
+};
+const scr = (k,s=0) => SCR[k](s);
+const ph = (inner,w=250) => `<div class="pn" style="--w:${w}px" aria-hidden="true"><div class="scr">${inner}</div></div>`;
 
-async function vFriends(){const f=await q(sb.from('friendships').select('*').or(`requester.eq.${me.id},addressee.eq.${me.id}`)),ids=[...new Set(f.flatMap(x=>[x.requester,x.addressee]))].filter(i=>i!=me.id),
- ps=ids.length?await q(sb.from('profiles').select('*').in('id',ids)):[],pm=Object.fromEntries(ps.map(p=>[p.id,p])),o=x=>pm[x.requester==me.id?x.addressee:x.requester]||{},
- inc=f.filter(x=>x.status=='pending'&&x.addressee==me.id),out=f.filter(x=>x.status=='pending'&&x.requester==me.id),fr=f.filter(x=>x.status=='accepted'),
- btn=(op,id,k,c)=>`<button class="btn s ${c||''}" onclick="fa('${op}','${id}')">${t(k)}</button>`,
- sec=(h,l,a)=>l.length?`<h3>${t(h)} (${l.length})</h3>`+l.map(x=>row(o(x),a(x))).join(''):'';
- set(sec('reqs',inc,x=>`<div style="display:flex;gap:6px">${btn('acc',x.id,'accept')}${btn('del',x.id,'decline','g')}</div>`)+sec('flist',fr,x=>btn('del',x.id,'remove','g'))+sec('pend',out,x=>btn('del',x.id,'cancel','g'))+(f.length?'':empty('users','eFr','','explore')))}
-async function fa(op,id){try{op=='acc'?await q(sb.from('friendships').update({status:'accepted'}).eq('id',id)):await q(sb.from('friendships').delete().eq('id',id));vFriends()}catch(e){toast(e.message)}}
+$('#hp').innerHTML = ph(`<div class="sl on">${scr('post',1)}</div>`,250) +
+  `<div class="fc gl f1"><i class="t" style="background:${G[3]}"></i>Khoảnh khắc mới</div>` +
+  `<div class="fc gl f2"><i class="t" style="background:${G[1]}"></i>Bộ sưu tập</div>` +
+  `<div class="fc gl f3"><i class="t" style="background:${G[5]}"></i>Bạn bè</div>`;
+$('#dp').innerHTML = ph(`<div class="sl on">${scr('gal',4)}</div>`,230);
 
-async function vMe(){const[d,ids,u]=await Promise.all([q(sb.from('posts').select(SEL).eq('user_id',me.id).order('created_at',{ascending:false})),friendIds(),q(sb.from('profiles').select('*').eq('id',me.id).single())]);
- set(`<div class="glass pad" style="text-align:center"><div class="av" style="width:84px;height:84px;font-size:34px;margin:0 auto 12px">${esc((u.display_name||u.username||'?')[0].toUpperCase())}</div><h2>${nm(u)}</h2><small>@${esc(u.username)}</small><div class="stats"><div><b>${d.length}</b>${t('posts')}</div><div><b>${ids.length}</b>${t('friends')}</div></div><div class="flex" style="margin-bottom:14px"><span class="mu">${t('lang')}</span>${langSeg()}</div><button class="btn g" onclick="sb.auth.signOut()">${ic('logout')}${t('logout')}</button></div><h3>${t('myPosts')}</h3>${grid(d)}`)}
+$('#msg').innerHTML = MSG.map(m=>`<span>${m}</span>`).join('');
+$('#who').innerHTML = WHO.map(w=>`<span class="who-tag">${ic(w[0])}${w[1]}</span>`).join('');
+$('#vals').innerHTML = VALS.map((v,i)=>`<div class="gl val-card rv" style="--d:${i*60}ms"><span class="ico">${ic(v[0])}</span><h3>${v[1]}</h3><p>${v[2]}</p></div>`).join('');
 
-if(!sb)setupUI();else sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>{const u=s?.user||null;if(started&&(u?.id||0)===(me?.id||0))return;started=1;me=u;if(me){shell();go('home')}else authUI()},0));
-</script></body></html>
+/* Tính năng + Trải nghiệm kết hợp */
+$('#ftl').innerHTML = FEATURES.map((f,i)=>`
+  <button type="button" class="fx-item" role="tab" aria-selected="${i===0}" data-idx="${i}">
+    <div class="fx-top">
+      <span class="fx-num">0${i+1}</span>
+      <h3>${f[1]}</h3>
+      <small>${f[0]}</small>
+    </div>
+    <div class="fx-body"><div>
+      <p>${f[2]}</p>
+      <div class="fx-bullets">${f[3].map(b=>`<span>• ${b}</span>`).join('')}</div>
+    </div></div>
+  </button>`).join('');
+
+$('#exph').innerHTML = ph(SHOTS.map((s,i)=>`<div class="sl">${scr(s[1],i+2)}</div>`).join(''),250);
+$('#tabs').innerHTML = SHOTS.map(s=>`<button type="button" class="tb">${s[0]}</button>`).join('');
+
+const setShot = i => {
+  $$('#tabs .tb').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $$('#exph .sl').forEach((e,j)=>e.classList.toggle('on',j===i));
+  $('#exd').textContent = SHOTS[i][2];
+};
+setShot(0);
+
+$('#ftl').onclick = e => {
+  const item = e.target.closest('.fx-item');
+  if(!item) return;
+  const idx = +item.dataset.idx;
+  $$('#ftl .fx-item').forEach((b,j)=>b.setAttribute('aria-selected',j===idx));
+  const scrKey = FEATURES[idx][4];
+  const shotIdx = SHOTS.findIndex(s=>s[1]===scrKey);
+  if(shotIdx !== -1) setShot(shotIdx);
+};
+$('#tabs').onclick = e => {
+  const b = e.target.closest('.tb');
+  if(b) setShot($$('#tabs .tb').indexOf(b));
+};
+
+$('#wy').innerHTML = WHY.map((w,i)=>`<div class="why-card rv" style="--d:${i*60}ms"><b class="gt">0${i+1}</b><h3>${w[0]}</h3><p>${w[1]}</p></div>`).join('');
+$('#ms').innerHTML = GAL.map((g,i)=>`<button class="rv" style="--d:${(i%3)*70}ms" data-i="${i}" aria-label="Xem ảnh lớn: ${g[0]}"><span class="mi" style="height:${g[2]}px;background:${g[4]?`url(${g[4]}) center/cover`:bg(g[3])}"></span><em>${g[0]}<small>${g[1]}</small></em></button>`).join('');
+$('#fq').innerHTML = FAQ.map((q,i)=>`<div class="gl fi"><h3 style="font-size:inherit"><button class="q" aria-expanded="false" aria-controls="a${i}">${q[0]}${ic('plus')}</button></h3><div class="a" id="a${i}" role="region"><div><p>${q[1]}</p></div></div></div>`).join('');
+
+/* ===== 4. ĐĂNG NHẬP GOOGLE & TẢI FILE ===== */
+const STORAGE_KEY = "pocketus_google_user";
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { currentUser = null; }
+let pendingDownload = null;
+// Bỏ tài khoản demo cũ khi đã có Client ID thật
+if(currentUser?.demo && CONFIG.googleClientId) currentUser = null;
+
+const FILE_META = {
+  android: { label: "Memory Vien Pro – Bản Android (.apk)", filename: "MemoryVienPro-Android.apk" },
+  ios: { label: "Memory Vien Pro – Bản iOS", filename: "MemoryVienPro-iOS.ipa" },
+  guide: { label: "Tài liệu giới thiệu PocketUs – Memory Vien Pro", filename: "Memory-Vien-Pro-Gioi-Thieu.txt" }
+};
+
+const ts = $('#ts'); let tt;
+const toast = m => { ts.textContent = m; ts.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>ts.classList.remove('on'),3600); };
+
+function parseJwt(token){
+  const b64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const json = decodeURIComponent(atob(b64).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+  return JSON.parse(json);
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+}
+
+function renderAuthUI(){
+  const hdAv = $('#hdAv'), hdTxt = $('#hdAuthTxt'), bar = $('#dlAuthBar');
+  if(currentUser){
+    if(currentUser.picture){
+      hdAv.outerHTML = `<img id="hdAv" class="auth-av" src="${escapeHtml(currentUser.picture)}" alt="">`;
+    } else {
+      hdAv.textContent = (currentUser.name || "U")[0].toUpperCase();
+    }
+    hdTxt.textContent = currentUser.name.split(' ').slice(-1)[0];
+    $('#hdAuth').title = `${currentUser.name} (${currentUser.email}) – Nhấn để quản lý`;
+
+    bar.innerHTML = `
+      <div class="auth-user">
+        ${currentUser.picture ? `<img src="${escapeHtml(currentUser.picture)}" alt="">` : `<span class="auth-av">${escapeHtml((currentUser.name||"U")[0])}</span>`}
+        <div>
+          <b style="display:block">${escapeHtml(currentUser.name)}${currentUser.demo ? ' (Demo)' : ''}</b>
+          <span style="opacity:.85;font-size:12.5px">${escapeHtml(currentUser.email)} • Đã mở khóa tải file</span>
+        </div>
+      </div>
+      <button type="button" class="auth-btn out" id="btnSignOut">Đăng xuất</button>
+    `;
+    $('#btnSignOut').onclick = signOutGoogle;
+  } else {
+    const oldAv = $('#hdAv');
+    if(oldAv && oldAv.tagName === 'IMG'){
+      oldAv.outerHTML = `<span class="auth-av" id="hdAv">G</span>`;
+    } else if(oldAv){
+      oldAv.textContent = "G";
+    }
+    hdTxt.textContent = "Đăng nhập";
+    $('#hdAuth').title = "Đăng nhập tài khoản Google";
+
+    bar.innerHTML = `
+      <div>
+        <b style="display:block">🔒 Yêu cầu tài khoản Google</b>
+        <span style="opacity:.88;font-size:12.5px">Đăng nhập Google để xác thực và tải tệp về thiết bị.</span>
+      </div>
+      <button type="button" class="auth-btn" id="btnOpenSignIn">Đăng nhập Google</button>
+    `;
+    $('#btnOpenSignIn').onclick = () => openAuthModal(null);
+  }
+}
+
+function saveUserAndProceed(user, credential){
+  if (credential) user.credential = credential;
+  currentUser = user;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(user)); } catch {}
+  renderAuthUI();
+  closeAuthModal();
+  toast(`Xin chào ${user.name}! Đã đăng nhập Google.`);
+  if(pendingDownload){
+    const key = pendingDownload;
+    pendingDownload = null;
+    setTimeout(()=>executeDownload(key), 350);
+  }
+}
+
+function signOutGoogle(){
+  currentUser = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  if(window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+  renderAuthUI();
+  toast("Đã đăng xuất tài khoản Google.");
+}
+
+function executeDownload(key){
+  const meta = FILE_META[key] || { label: key, filename: "download" };
+  const url = CONFIG.links[key];
+
+  if(url){
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = meta.filename;
+    a.rel = 'noopener';
+    if(/^https?:\/\//i.test(url)) a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`Đang tải xuống: ${meta.label}`);
+    return;
+  }
+
+  // Với mục tài liệu giới thiệu: tạo file tóm tắt .txt thật để người dùng kiểm chứng luồng tải file
+  if(key === 'guide'){
+    const content = [
+      "POCKETUS - MEMORY VIEN PRO",
+      "Slogan: Every Moment Deserves to Be Remembered.",
+      "",
+      `Người tải: ${currentUser?.name || ''} (${currentUser?.email || ''})`,
+      `Thời gian: ${new Date().toLocaleString('vi-VN')}`,
+      "",
+      "Giới thiệu:",
+      "Memory Vien Pro là ứng dụng giúp bạn lưu giữ hình ảnh, video, chia sẻ câu chuyện và kết nối bạn bè qua những kỷ niệm đáng nhớ."
+    ].join("\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = meta.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(blobUrl), 2000);
+    toast("Đã tải xuống: Tài liệu giới thiệu (.txt)");
+    return;
+  }
+
+  toast(`Đã xác thực (${currentUser.email}). Hãy thêm link file thật vào CONFIG.links.${key}.`);
+}
+
+function openAuthModal(downloadKey){
+  pendingDownload = downloadKey;
+  const modal = $('#authModal');
+  const pBox = $('#pendingBox'), gBox = $('#gBox');
+
+  if(downloadKey && FILE_META[downloadKey]){
+    pBox.style.display = 'flex';
+    $('#pendingName').textContent = FILE_META[downloadKey].label;
+  } else {
+    pBox.style.display = 'none';
+  }
+
+  gBox.innerHTML = '';
+  if(CONFIG.googleClientId && !/^https?:$/.test(location.protocol)){
+    // Google chặn đăng nhập (Lỗi 400) khi trang được mở bằng file://
+    gBox.innerHTML = `<div class="g-demo-note"><b>Không đăng nhập được khi mở file trực tiếp.</b> Hãy chạy <code>CHAY-WEB.bat</code> để mở trang bằng http://localhost:5500</div>`;
+  } else if(CONFIG.googleClientId && !window.google?.accounts?.id){
+    // Thư viện Google chưa tải xong: chờ, không chuyển sang chế độ demo
+    gBox.innerHTML = `<div class="g-demo-note">Đang tải Google… Nếu không hiện nút, hãy kiểm tra mạng hoặc trình chặn quảng cáo rồi tải lại trang.</div>`;
+    document.querySelector('script[src*="gsi/client"]')?.addEventListener('load', () => {
+      if($('#authModal').classList.contains('on')) openAuthModal(pendingDownload);
+    }, { once: true });
+  } else if(CONFIG.googleClientId){
+    const btnHolder = document.createElement('div');
+    gBox.appendChild(btnHolder);
+    google.accounts.id.initialize({
+      client_id: CONFIG.googleClientId,
+      callback: res => {
+        try {
+          const payload = parseJwt(res.credential);
+          saveUserAndProceed({
+            name: payload.name || payload.email,
+            email: payload.email,
+            picture: payload.picture || "",
+            demo: false
+          }, res.credential);
+        } catch {
+          toast("Không đọc được thông tin đăng nhập Google.");
+        }
+      }
+    });
+    google.accounts.id.renderButton(btnHolder, {
+      theme: "outline", size: "large", width: 320, text: "signin_with", locale: "vi"
+    });
+  } else {
+    gBox.innerHTML = `
+      <div class="g-demo-note">
+        <b>Chưa cấu hình Google Client ID:</b> Để dùng nút Google OAuth thật, hãy dán Client ID của bạn vào <code>CONFIG.googleClientId</code> trong mã HTML.
+      </div>
+      <button type="button" class="g-btn-fallback" id="demoGoogleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+        Tiếp tục bằng Google (Chế độ xem thử)
+      </button>
+    `;
+    $('#demoGoogleBtn').onclick = () => saveUserAndProceed({
+      name: "Người dùng Google (Demo)",
+      email: "nguoidung.demo@gmail.com",
+      picture: "",
+      demo: true
+    });
+  }
+
+  modal.classList.add('on');
+  $('#authClose').focus();
+}
+
+function closeAuthModal(){
+  $('#authModal').classList.remove('on');
+}
+
+$('#authClose').onclick = () => { pendingDownload = null; closeAuthModal(); };
+$('#authModal').onclick = e => { if(e.target === $('#authModal')){ pendingDownload = null; closeAuthModal(); } };
+
+$('#hdAuth').onclick = () => {
+  if(currentUser){
+    if(confirm(`Bạn đang đăng nhập với ${currentUser.name} (${currentUser.email}).\nBạn có muốn đăng xuất không?`)){
+      signOutGoogle();
+    }
+  } else {
+    openAuthModal(null);
+  }
+};
+
+$$('[data-dl]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.dl;
+    if(!currentUser){
+      openAuthModal(key);
+    } else {
+      executeDownload(key);
+    }
+  });
+});
+
+renderAuthUI();
+
+/* ===== 5. CẤU HÌNH THÔNG TIN & LIÊN KẾT ===== */
+$$('[data-c]').forEach(e => e.textContent = CONFIG.app[e.dataset.c] || 'Đang cập nhật');
+$$('[data-k]').forEach(a => {
+  const u = CONFIG.links[a.dataset.k] || CONFIG.social[a.dataset.k];
+  if(u){ a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
+  else a.addEventListener('click', e => { e.preventDefault(); toast('Chưa có liên kết. Hãy cập nhật trong CONFIG.'); });
+});
+const em = $('#em');
+em.textContent = CONFIG.email || 'Đang cập nhật';
+if(CONFIG.email) em.href = 'mailto:' + CONFIG.email;
+if(CONFIG.app.qrImage) $('#qr').innerHTML = `<img src="${CONFIG.app.qrImage}" alt="Mã QR tải ${CONFIG.appName}">`;
+$('#yr').textContent = new Date().getFullYear();
+
+/* ===== 6. TƯƠNG TÁC TRANG ===== */
+const nav = $('#nav'), bgb = $('#bg'), hd = $('.hd'), up = $('#up');
+const menu = o => {
+  nav.classList.toggle('open',o);
+  bgb.setAttribute('aria-expanded',o);
+  bgb.setAttribute('aria-label',o ? 'Đóng menu' : 'Mở menu');
+};
+bgb.onclick = () => menu(!nav.classList.contains('open'));
+nav.onclick = e => e.target.closest('a') && menu(false);
+up.onclick = () => scrollTo({top:0});
+
+let tk = 0;
+const sc = () => {
+  tk = 0;
+  const y = scrollY;
+  hd.classList.toggle('sc', y > 30);
+  up.classList.toggle('on', y > 600);
+  if(!RM) $$('[data-p]').forEach(e => e.style.transform = `translate3d(0,${y*e.dataset.p}px,0)`);
+};
+addEventListener('scroll', () => tk || (tk = requestAnimationFrame(sc)), {passive:true});
+sc();
+
+if(RM || !('IntersectionObserver' in window)){
+  $$('.rv').forEach(e => e.classList.add('in'));
+} else {
+  const io = new IntersectionObserver(l => l.forEach(x => {
+    if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); }
+  }), {threshold:.12});
+  $$('.rv').forEach(e => io.observe(e));
+}
+
+$('#fq').onclick = e => {
+  const b = e.target.closest('.q');
+  if(!b) return;
+  const it = b.closest('.fi'), o = it.classList.toggle('on');
+  b.setAttribute('aria-expanded', o);
+};
+
+/* Lightbox */
+let cur = 0, lastEl;
+const lb = $('#lb');
+const show = i => {
+  cur = (i + GAL.length) % GAL.length;
+  const g = GAL[cur];
+  $('#lbi').style.background = g[4] ? `url(${g[4]}) center/cover` : bg(g[3]);
+  $('#lbc').innerHTML = `<b>${g[0]}</b>: ${g[1]}`;
+};
+const cl = () => { lb.classList.remove('on'); lastEl && lastEl.focus(); };
+$('#ms').onclick = e => {
+  const b = e.target.closest('button');
+  if(b){ lastEl = b; show(+b.dataset.i); lb.classList.add('on'); $('#lbx').focus(); }
+};
+$('#lbx').onclick = cl;
+$('#lbp').onclick = () => show(cur - 1);
+$('#lbn').onclick = () => show(cur + 1);
+lb.onclick = e => e.target === lb && cl();
+
+addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if($('#authModal').classList.contains('on')){ pendingDownload = null; closeAuthModal(); }
+    if(lb.classList.contains('on')) cl();
+  }
+  if(lb.classList.contains('on')){
+    if(e.key === 'ArrowLeft') show(cur - 1);
+    if(e.key === 'ArrowRight') show(cur + 1);
+  }
+});
+
+/* Form liên hệ */
+const f = $('#f'), S = $('#fs'), st = (c,m) => { S.className = 'fs ' + c; S.textContent = m; };
+f.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const d = Object.fromEntries(new FormData(f)), er = {};
+  if(d.name.trim().length < 2) er.name = 'Vui lòng nhập họ tên (ít nhất 2 ký tự).';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) er.email = 'Email chưa hợp lệ.';
+  if(d.msg.trim().length < 10) er.msg = 'Nội dung cần ít nhất 10 ký tự.';
+  ['name','email','msg'].forEach(k => {
+    f[k].setAttribute('aria-invalid', !!er[k]);
+    f.querySelector(`[data-e=${k}]`).textContent = er[k] || '';
+  });
+  if(Object.keys(er).length) return st('err', 'Vui lòng kiểm tra lại các trường được đánh dấu.');
+  if(CONFIG.formEndpoint){
+    st('info','Đang gửi…');
+    try {
+      const r = await fetch(CONFIG.formEndpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+      if(r.ok){ st('ok','Đã gửi phản hồi. Cảm ơn bạn!'); f.reset(); }
+      else st('err','Máy chủ chưa nhận được phản hồi.');
+    } catch { st('err','Không thể kết nối. Vui lòng thử lại sau.'); }
+  } else if(CONFIG.email){
+    location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Phản hồi từ '+CONFIG.siteName+' – '+d.name)}&body=${encodeURIComponent(d.msg+'\n\n'+d.name+' <'+d.email+'>')}`;
+    st('info','Đã mở ứng dụng email của bạn để gửi thư.');
+  } else {
+    st('err','Biểu mẫu chưa được kết nối. Hãy điền CONFIG.formEndpoint hoặc CONFIG.email.');
+  }
+});
+
+/* Loading */
+const ld = $('#ld'), hide = () => setTimeout(()=>ld.classList.add('off'), 250);
+document.readyState === 'complete' ? hide() : addEventListener('load', hide);
+setTimeout(()=>ld.classList.add('off'), 3000);
+</script>
+<script src="/cms.js" defer></script>
+</body>
+</html>
